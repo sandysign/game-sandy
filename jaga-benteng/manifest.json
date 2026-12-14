@@ -1,7 +1,7 @@
 {
   "name": "Jaga Benteng",
   "short_name": "Jaga Benteng",
-  "description": "Tower defense buat HP: 3 peta, 4 menara, 20 gelombang. Bisa offline.",
+  "description": "Tower defense buat HP: 4 dunia, 9 peta, 4 menara, 20 gelombang. Bisa offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
