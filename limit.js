@@ -23,24 +23,36 @@ if(q.get('kid'))ls.s(LSK,q.get('kid'));
 let fam=ls.g(LSF);
 /* C: salinan terakhir yang dibutuhkan untuk menghitung jatah, supaya tetap jalan saat offline */
 let C=jget(LSC)||{};
-let pend=jget(LSP);if(!pend||pend.date!==today())pend={date:today(),sec:0};
+let pend=jget(LSP);if(!pend||pend.date!==today())pend={date:today(),sec:0,s:-1};
 let fs=null,FV=null,kidId=ls.g(LSK),kids=[],unsub=[],last=Date.now(),lastFlush=Date.now(),started=false;
 
-/* ---------- hitung jatah (sama dengan Daily Stars) ---------- */
-const PLAY_DEF={v:2,wk:{base:30},we:{base:60},weDays:[5,6,0]};
+/* ---------- hitung jatah: sesi main per hari (sama dengan Daily Stars) ----------
+   Jadwal di app/settings.gs: {v:1,slots:[{from:'06:00',to:'12:00',min:20},...]}.
+   Tiap sesi punya jatah menit sendiri; menit tambahan dari hadiah (jenis game) boleh dipakai di sesi mana saja. */
+const GS_DEF={v:1,slots:[{from:'06:00',to:'12:00',min:20},{from:'12:01',to:'19:00',min:20}]};
+const hmNow=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function gsCalc(cfg,us,extra,hm){
+  const sl=(cfg&&Array.isArray(cfg.slots)&&cfg.slots.length?cfg.slots:GS_DEF.slots).slice().sort((a,b)=>a.from<b.from?-1:1);
+  const i=sl.findIndex(x=>hm>=x.from&&hm<=x.to);
+  const next=sl.find((x,j)=>j!==i&&x.from>hm)?.from||null;
+  const total=sl.reduce((n,x)=>n+(+x.min||0),0)+extra;
+  if(i<0)return {sl,i,left:0,next,total};
+  let ov=0;sl.forEach((x,j)=>{if(j!==i)ov+=Math.max(0,(us[j]||0)-(+x.min||0)*60)});
+  return {sl,i,left:Math.max(0,(+sl[i].min||0)*60+extra*60-ov-(us[i]||0)),next,total};
+}
 function state(){
   const d=today(),k=C.kid;
   if(!fam||!k||isFree())return null;
-  const cfg=(C.play&&C.play.v===2)?C.play:PLAY_DEF;
-  const pr=(cfg.weDays||[]).includes(new Date().getDay())?'we':'wk';
-  const base=+(cfg[pr]||{}).base||0;
   const rw=id=>(C.rewards||[]).find(x=>x.id===id);
   const extra=(k.spent||[]).filter(s=>s.date===d&&(s.kind||rw(s.rid)?.kind)==='game').reduce((n,s)=>n+(+(s.minutes??rw(s.rid)?.minutes)||0),0);
-  const allow=(base+extra)*60;
-  const used=((C.used&&C.used.date===d)?C.used.sec:0)+(pend.date===d?pend.sec:0);
+  const u=(C.used&&C.used.date===d)?C.used:{sec:0,slots:{}};
+  const us={...(u.slots||{})};
+  if(pend.date===d&&pend.s>=0)us[pend.s]=(us[pend.s]||0)+pend.sec;
+  const used=(u.sec||0)+(pend.date===d?pend.sec:0);
+  const g=gsCalc(C.gs,us,extra,hmNow());
   const marked=k.play&&k.play[d]!=null;
-  const why=k.gameOff?'off':marked?'marked':used>=allow?'time':'';
-  return {name:k.name||'',allow,used,left:Math.max(0,allow-used),why,extra};
+  const why=k.gameOff?'off':marked?'marked':g.i<0?'window':g.left<=0?(g.next?'slot':'time'):'';
+  return {name:k.name||'',used,left:g.left,slot:g.i,slots:g.sl,next:g.next,total:g.total,why,extra,us};
 }
 function saveCache(){ls.s(LSC,JSON.stringify(C))}
 function trimKid(k){const d=today();return {id:k.id,name:k.name,gameOff:!!k.gameOff,play:k.play&&k.play[d]!=null?{[d]:k.play[d]}:{},spent:(k.spent||[]).filter(s=>s.date===d)}}
@@ -84,11 +96,14 @@ function paint(){
   if(!s){pill.style.display='none';lock.style.display='none';shown='';return}
   if(!hub){pill.style.display='flex';pill.classList.toggle('low',s.left<=60);pill.querySelector('span').textContent=mmss(s.left)}
   if(s.why){
-    if(shown!==s.why){
-      shown=s.why;
-      lock.querySelector('#gsT').textContent=s.why==='off'?'Game dikunci':'Waktu main habis';
+    if(shown!==s.why+s.next){
+      shown=s.why+s.next;
+      const jam=s.slots.map(x=>x.from+'–'+x.to).join(' dan ');
+      lock.querySelector('#gsT').textContent=s.why==='off'?'Game dikunci':s.why==='window'?'Belum jam main':s.why==='slot'?'Jatah sesi ini habis':'Waktu main habis';
       lock.querySelector('#gsS').textContent=s.why==='off'?'Ayah atau Bunda sedang mengunci Game Sandy. Yuk kumpulkan bintang dulu di Daily Stars!':
         s.why==='marked'?'Jatah main hari ini sudah dipakai. Besok bisa main lagi!':
+        s.why==='window'?(s.next?`Game Sandy bisa dimainkan lagi jam ${s.next}. Jam main: ${jam}.`:`Jam main hari ini sudah lewat. Besok bisa main lagi jam ${s.slots[0]?.from||''}!`):
+        s.why==='slot'?`Hebat, ${s.name||'kamu'}! Jatah sesi ini sudah dipakai. Main lagi jam ${s.next} ya.`:
         `Hebat, ${s.name||'kamu'} sudah main ${Math.round(s.used/60)} menit hari ini. Tukar bintang di Daily Stars kalau mau tambah waktu, atau main lagi besok!`;
       lock.querySelector('#gsF').classList.remove('on');lock.querySelector('#gsE').textContent='';
       lock.style.display='flex';
@@ -101,20 +116,24 @@ function paint(){
 /* ---------- pencatatan waktu ---------- */
 function tick(){
   const now=Date.now(),dt=Math.min(5,Math.max(0,(now-last)/1000));last=now;
-  const d=today();if(pend.date!==d)pend={date:d,sec:0};
+  const d=today();if(pend.date!==d)pend={date:d,sec:0,s:-1};
   const s=state();
-  if(s&&!s.why&&!hub&&!document.hidden){pend.sec+=dt;ls.s(LSP,JSON.stringify(pend))}
+  if(s&&!s.why&&!hub&&!document.hidden){
+    if(pend.s!==s.slot){flush();pend.s=s.slot}
+    pend.sec+=dt;ls.s(LSP,JSON.stringify(pend))}
   if(now-lastFlush>15000)flush();
   paint();
 }
 function flush(){
   lastFlush=Date.now();
   if(!fs||!fam||!kidId||pend.sec<1)return;
-  const d=pend.date,n=Math.round(pend.sec);
+  const d=pend.date,n=Math.round(pend.sec),si=pend.s;
   /* angka lokal langsung ditambahkan; snapshot server akan menimpanya dengan nilai yang sama */
-  if(C.used&&C.used.date===d)C.used.sec+=n;else C.used={date:d,sec:n};
-  pend={date:d,sec:0};ls.s(LSP,JSON.stringify(pend));saveCache();
-  fs.doc(`families/${fam}/gtime/${kidId}`).set({days:{[d]:FV.increment(n)}},{merge:true}).catch(()=>{pend.sec+=n;C.used.sec-=n;saveCache()});
+  if(!(C.used&&C.used.date===d))C.used={date:d,sec:0,slots:{}};
+  C.used.slots=C.used.slots||{};C.used.sec+=n;if(si>=0)C.used.slots[si]=(C.used.slots[si]||0)+n;
+  pend={date:d,sec:0,s:si};ls.s(LSP,JSON.stringify(pend));saveCache();
+  const up={days:{[d]:FV.increment(n)}};if(si>=0)up.slots={[d+'_'+si]:FV.increment(n)};
+  fs.doc(`families/${fam}/gtime/${kidId}`).set(up,{merge:true}).catch(()=>{pend.sec+=n;C.used.sec-=n;if(si>=0)C.used.slots[si]-=n;saveCache()});
 }
 document.addEventListener('visibilitychange',()=>{last=Date.now();if(document.hidden)flush()});
 addEventListener('pagehide',flush);
@@ -136,14 +155,14 @@ async function connect(){
     C.kid=trimKid(k);saveCache();paint();document.dispatchEvent(new CustomEvent('gamesandy:limit'))};
   unsub.push(fs.collection(base+'kids').onSnapshot(s=>{kids=s.docs.map(x=>({...x.data(),id:x.id}));pick()},()=>{}));
   unsub.push(fs.doc(base+'app/rewards').onSnapshot(s=>{C.rewards=s.exists?(s.data().list||[]).map(r=>({id:r.id,kind:r.kind,minutes:r.minutes})):[];saveCache();paint()},()=>{}));
-  unsub.push(fs.doc(base+'app/settings').onSnapshot(s=>{const v=s.exists?s.data():{};C.play=v.play||null;C.pin=v.pin||'';saveCache();paint()},()=>{}));
+  unsub.push(fs.doc(base+'app/settings').onSnapshot(s=>{const v=s.exists?s.data():{};C.play=v.play||null;C.gs=v.gs||null;C.pin=v.pin||'';saveCache();paint()},()=>{}));
   watchTime();
 }
 let unT=null;
 function watchTime(){
   if(unT){unT();unT=null}
   if(!fs||!kidId)return;
-  unT=fs.doc(`families/${fam}/gtime/${kidId}`).onSnapshot(s=>{const d=today(),v=s.exists?(s.data().days||{})[d]:0;C.used={date:d,sec:+v||0};saveCache();paint();document.dispatchEvent(new CustomEvent('gamesandy:limit'))},()=>{});
+  unT=fs.doc(`families/${fam}/gtime/${kidId}`).onSnapshot(s=>{const d=today(),x=s.exists?s.data():{},sl={};for(const key in (x.slots||{}))if(key.startsWith(d+'_'))sl[key.slice(d.length+1)]=+x.slots[key]||0;C.used={date:d,sec:+((x.days||{})[d])||0,slots:sl};saveCache();paint();document.dispatchEvent(new CustomEvent('gamesandy:limit'))},()=>{});
 }
 
 /* ---------- API kecil untuk hub ---------- */
