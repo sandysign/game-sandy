@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2b1d2f">
 <title>Game Sandy</title>
+<meta name="gamesandy-hub" content="1">
 <link rel="icon" href="blok-ledak-icon.png">
 <style>
 :root{--bg:#2b1d2f;--panel:#3a2840;--ink:#fbefe0;--mut:#c9b3c4;--acc:#ffc93c}
@@ -18,16 +19,48 @@ a.game:active{transform:scale(.98)}
 a.game img{width:64px;height:64px;border-radius:14px;flex:none}
 a.game b{display:block;font-size:19px}
 a.game span{color:var(--mut);font-size:14px}
+#lim{max-width:520px;background:var(--panel);border-radius:18px;padding:14px 16px;margin:0 0 18px}
+#lim b{color:var(--acc)}#lim p{margin:4px 0 0;font-size:14px}
+#lim form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#lim input{font:700 16px system-ui,sans-serif;min-height:44px;border-radius:12px;border:2px solid #6b5470;background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 150px}
+#lim button{font:800 15px system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 14px;background:var(--acc);color:var(--bg);cursor:pointer}
+#lim button.ln{background:transparent;color:var(--mut);text-decoration:underline;padding:0 4px}
+.bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#7ed957}
+.bar.low i{background:#ff6b5e}
 </style>
 </head>
 <body>
 <h1>Game Sandy</h1>
 <p>Koleksi game buat dimainin di HP. Buka game-nya, terus install ke home screen biar bisa offline.</p>
+<div id="lim" aria-live="polite"></div>
 <div class="list">
   <a class="game" href="blok-ledak/"><img src="blok-ledak-icon.png" alt=""><div><b>Blok Ledak</b><span>4 mode (Petualangan, Lawan Waktu, Bertahan, Duel 2P), perk, dan toko upgrade</span></div></a>
   <a class="game" href="sudoku/"><img src="sudoku-icon.png" alt=""><div><b>Sudoku</b><span>4 tingkat, tantangan harian, catatan, petunjuk</span></div></a>
   <a class="game" href="catur/"><img src="catur-icon.png" alt=""><div><b>Catur</b><span>Lawan komputer 5 level atau 2 pemain, pakai jam catur</span></div></a>
   <a class="game" href="jaga-benteng/"><img src="jaga-benteng-icon.png" alt=""><div><b>Jaga Benteng</b><span>Tower defense: 4 dunia, 9 peta, 4 menara</span></div></a>
 </div>
+<script src="limit.js"></script>
+<script>
+{
+const L=window.GameSandyLimit,box=document.getElementById('lim');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='';
+function draw(){
+  if(document.activeElement&&box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  if(!L.family()){box.innerHTML=`<b>Hubungkan ke Daily Stars</b><p>Di perangkat anak, masukkan kode keluarga Daily Stars supaya waktu main dibatasi sesuai jatah harian.</p><form id="limJ"><input id="limC" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" aria-label="Kode keluarga"><button type="submit">Hubungkan</button></form>`;return}
+  const s=L.state();
+  if(!s){box.innerHTML=L.free()?`<b>Perangkat orang tua</b><p>Terhubung ke Daily Stars, tapi game di perangkat ini tidak dibatasi.</p><form><button class="ln" type="button" id="limR">Batasi lagi perangkat ini</button></form>`:`<b>Menghubungkan ke Daily Stars…</b><p>Jatah main muncul setelah data keluarga terbaca.</p>`;return}
+  const pc=s.allow?Math.round(s.left/s.allow*100):0;
+  box.innerHTML=`<b>${esc(s.name)}: sisa ${Math.floor(s.left/60)} menit main hari ini</b><div class="bar ${s.left<=300?'low':''}"><i style="width:${pc}%"></i></div><p>Terpakai ${Math.round(s.used/60)} dari ${Math.round(s.allow/60)} menit${s.extra?` (termasuk tambahan ${s.extra} menit dari hadiah)`:''}. Diatur dari Daily Stars.</p>${mode==='pin'?`<form id="limP"><input id="limPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN orang tua" aria-label="PIN orang tua"><button type="submit">Jadikan perangkat orang tua</button></form>`:`<form><button class="ln" type="button" id="limO">Ini HP orang tua? Lepas batas dengan PIN</button></form>`}`;
+}
+box.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='limJ'){if(!L.join(document.getElementById('limC').value)){alertMsg('Kode keluarga 12 huruf/angka, lihat di Daily Stars → Atur → Perangkat.')}else{document.activeElement.blur();draw()}}
+  if(e.target.id==='limP'){if(L.unlock(document.getElementById('limPin').value,true)){mode='';document.activeElement.blur();draw()}else alertMsg('PIN salah.')}
+});
+box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='limO'){mode='pin';draw();document.getElementById('limPin').focus()}if(t.id==='limR'){L.relock();draw()}});
+function alertMsg(m){let p=box.querySelector('.msg');if(!p){p=document.createElement('p');p.className='msg';p.style.color='#ff8a80';p.style.fontWeight='800';box.appendChild(p)}p.textContent=m}
+document.addEventListener('gamesandy:limit',draw);setInterval(draw,5000);draw();
+}
+</script>
 </body>
 </html>
