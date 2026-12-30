@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a2e">
+<title>RACE AGAIN</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RACE AGAIN">
+<style>
+@font-face{font-family:'Lilita One';src:url(fonts/lilita.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-800.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{color-scheme:dark;--bg:#1d1a2e;--panel:#2d2947;--ink:#fff8ea;--mut:#c2bbdc;--gold:#ffd23c;--red:#e8323f;--L:max(14px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--T:max(10px,env(safe-area-inset-top));--B:max(14px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:800 16px/1.2 Nunito,sans-serif;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.h{position:fixed;display:none;z-index:2;font-family:'Lilita One',sans-serif;text-shadow:0 3px 0 #1d1a2ecc,0 0 10px #1d1a2e99;pointer-events:none}
+.racing .h{display:block}
+#posW{left:var(--L);top:var(--T);font-size:clamp(54px,13vh,96px);line-height:.95;color:var(--gold)}#posW small{font-size:.38em;color:#fff}
+#info{right:var(--R);top:var(--T);text-align:right;font-size:clamp(19px,4.6vh,30px);line-height:1.25;padding-right:58px}
+#info span{font-size:.72em;color:#fff}
+.full{color:var(--gold)}
+#mini{position:fixed;right:var(--R);top:calc(var(--T) + 92px);width:clamp(84px,22vh,150px);aspect-ratio:1}
+#bPause{position:fixed;right:var(--R);top:var(--T);width:48px;height:48px;border-radius:14px;background:#1d1a2ebb;z-index:3;display:none;place-items:center}
+.racing #bPause{display:grid}
+#flash,#big{position:fixed;left:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font-family:'Lilita One',sans-serif;text-shadow:0 4px 0 #1d1a2e;z-index:4}
+#flash{top:27%;font-size:clamp(24px,6.5vmin,48px);color:var(--gold)}#big{top:42%;font-size:clamp(70px,22vmin,170px)}
+#flash.on,#big.on{animation:pop 1.1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}28%{transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0}}
+#warn{left:50%;bottom:30%;transform:translateX(-50%);color:#ff5b4a;font-size:26px}.racing #warn:not(.on){display:none}
+#mw{left:50%;bottom:calc(var(--B) + 6px);transform:translateX(-50%);width:min(30vw,250px)}
+#meter{height:18px;border-radius:99px;background:#1d1a2ecc;border:3px solid #fff;overflow:hidden;opacity:0;position:relative}
+#meter.on{opacity:1}#meter i{position:absolute;inset:0;background:var(--gold);transform-origin:left}#meter.hot i{background:#ff3b30}
+#meter::after{content:'';position:absolute;left:55%;top:0;bottom:0;width:3px;background:#fff}
+#ch{display:flex;gap:6px;justify-content:center;margin-top:5px}#ch b{width:12px;height:12px;border-radius:50%;background:#1d1a2e99}#ch b.on{background:#c45cff;box-shadow:0 0 0 2px #fff}
+.ctl{position:fixed;z-index:3;display:none;touch-action:none}
+.racing .ctl{display:flex}
+#steer{left:var(--L);bottom:var(--B);width:clamp(176px,30vw,270px);height:clamp(92px,15vw,130px);border-radius:28px;background:#1d1a2e80;border:3px solid #ffffff66;align-items:center;justify-content:space-around}
+#steer svg{width:46%;height:60%;opacity:.85;pointer-events:none;border-radius:20px}
+#steer[data-d=l] svg:first-child,#steer[data-d=r] svg:last-child{background:#ffffff40;opacity:1}
+#bDrift{right:var(--R);bottom:var(--B);width:clamp(98px,15vw,136px);aspect-ratio:1;border-radius:50%;background:var(--red);border:4px solid #fff;align-items:center;justify-content:center;font:clamp(20px,3vw,28px)/1 'Lilita One',sans-serif}
+#bDrift.dn{background:#a91d2b;transform:scale(.95)}
+#bItem{right:calc(var(--R) + clamp(110px,17vw,156px));bottom:var(--B);width:clamp(78px,11vw,100px);aspect-ratio:1;border-radius:24px;background:#1d1a2e99;border:4px solid #ffffff80;align-items:center;justify-content:center;font-size:clamp(38px,6vw,54px);line-height:1}
+#bItem.has{background:#7b3ff2;border-color:var(--gold)}
+.ov{position:fixed;inset:0;display:none;z-index:10;overflow:auto;-webkit-overflow-scrolling:touch;padding:var(--T) var(--R) var(--B) var(--L);background:linear-gradient(90deg,#1d1a2ef2,#1d1a2eb8)}
+.ov.on{display:flex;flex-direction:column;align-items:center}
+.ov>.in{width:100%;max-width:1020px;margin:auto}
+h1{font:clamp(46px,11vmin,92px)/.9 'Lilita One',sans-serif;margin:0;color:#fff;font-style:italic;letter-spacing:-.01em;text-shadow:0 5px 0 var(--red)}
+h2{font:clamp(32px,7vmin,52px)/1 'Lilita One',sans-serif;margin:0 0 6px;color:var(--gold)}
+h3{font:20px/1 'Lilita One',sans-serif;margin:18px 0 9px;color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:0 26px}
+#rs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#rs button,#ts button,#ds button{background:var(--panel);border:3px solid transparent;border-radius:16px}
+#rs button{padding:2px 2px 7px}#rs img{display:block;width:100%;aspect-ratio:1/.86;object-fit:cover}
+[aria-pressed=true]{border-color:var(--gold)!important}
+#st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;margin-top:10px}#st strong{grid-column:1/-1}#st span{font-size:14px;color:var(--mut)}#st u{display:block;height:8px;border-radius:9px;background:#0008;overflow:hidden}#st i{display:block;height:100%;background:var(--gold)}
+#ts{display:grid;gap:8px}#ts button{text-align:left;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;min-height:60px}#ts span{font-size:14px;font-weight:600;grid-row:2}#ts em{font-style:normal;font-size:14px;grid-row:1/3;grid-column:2;align-self:center}
+#ts .t-pantai{background:#0f6d87}#ts .t-gurun{background:#9a4322}#ts .t-salju{background:#40509f}
+#ds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ds button{min-height:48px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.act{position:sticky;bottom:0;z-index:2}
+@media (max-height:480px){h1{font-size:40px}.ov h3{margin:10px 0 7px}.act{margin-top:8px}.btn{min-height:44px!important}#ts{gap:6px}#ts button{min-height:46px;padding:2px 14px;gap:0 10px}#ds button{min-height:44px}}
+.btn{min-height:52px;padding:0 20px;border-radius:16px;background:var(--panel)}
+.go{background:var(--gold);color:#1d1a2e;font:24px/1 'Lilita One',sans-serif;flex:1 1 170px}
+.cup{background:var(--red);font:20px/1 'Lilita One',sans-serif;flex:1 1 150px}
+#resL{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:7px 14px}
+#resL li{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:8px 14px}#resL li.me{background:var(--gold);color:#1d1a2e}#resL i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff}#resL span{flex:1;font-weight:800}#resL em{font-style:normal;font-variant-numeric:tabular-nums}#resL b{width:18px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;max-width:900px}.how p{margin:0 0 9px}.how b{color:var(--gold)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font:30px 'Lilita One',sans-serif}
+body #gsPill{left:50%;bottom:auto;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%)}
+@media (max-width:760px){.cols,.how{grid-template-columns:1fr}#resL{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}#mini{top:calc(var(--T) + 98px)}
+ #mw{bottom:calc(var(--B) + clamp(104px,15vw,140px));width:46vw}}
+@media (max-width:760px) and (orientation:portrait){#bItem{right:var(--R);bottom:calc(var(--B) + 118px)}#steer{width:52vw;height:98px}#mw{bottom:calc(var(--B) + 118px);left:calc(var(--L) + 26vw)}#warn{bottom:40%}}
+@media (prefers-reduced-motion:reduce){#flash.on,#big.on{animation-timing-function:steps(4)}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="h" id="posW"><span id="pos">1</span><small>/8</small></div>
+<div class="h" id="info"><span>Putaran</span> <b id="lap">1/3</b><br><b id="time">0:00.00</b><br><span class="sw">★ <b id="stars">0</b>/10</span></div>
+<canvas class="h" id="mini" width="260" height="260"></canvas>
+<div class="h" id="warn">Awas roket!</div>
+<div class="h" id="mw"><div id="meter"><i></i></div><div id="ch"><b></b><b></b><b></b></div></div>
+<div id="flash" aria-live="polite"></div><div id="big"></div>
+<button id="bPause" aria-label="Jeda"><svg width="22" height="22" viewBox="0 0 22 22" fill="#fff"><rect x="4" y="3" width="5" height="16" rx="1.5"/><rect x="13" y="3" width="5" height="16" rx="1.5"/></svg></button>
+<div class="ctl" id="steer" role="group" aria-label="Setir kiri dan kanan"><svg viewBox="0 0 60 60" fill="#fff"><path d="M40 10 16 30l24 20z"/></svg><svg viewBox="0 0 60 60" fill="#fff"><path d="m20 10 24 20-24 20z"/></svg></div>
+<button class="ctl" id="bItem" aria-label="Item kosong"><span id="iIc"></span></button>
+<button class="ctl" id="bDrift">DRIFT</button>
+
+<div class="ov" id="menu"><div class="in">
+ <div class="top"><h1>RACE AGAIN</h1><div class="row" style="margin:0"><button class="btn" id="bHow">Cara main</button><button class="btn snd"></button></div></div>
+ <div class="cols"><section><h3>Pilih pembalap</h3><div id="rs"></div><div id="st"></div></section>
+ <section><h3>Pilih trek</h3><div id="ts"></div><h3>Kesulitan</h3><div id="ds"></div><div class="row act"><button class="go btn" id="bGo">Balapan</button><button class="cup btn" id="bCup">Piala 3 trek</button></div><div id="cups"></div></section></div>
+</div></div>
+<div class="ov" id="how"><div class="in"><h2>Cara main</h2><div class="how">
+ <p><b>Gas otomatis.</b> Kamu cukup menyetir. Di keyboard pakai panah kiri dan kanan.</p>
+ <p><b>Drift.</b> Tahan DRIFT (spasi) sambil belok. Lepas saat garisnya merah untuk turbo.</p>
+ <p><b>Turbo berantai.</b> Setelah turbo, cepat tahan DRIFT lagi. Bisa sampai 3 kali.</p>
+ <p><b>Start sempurna.</b> Tekan DRIFT pas tulisan AYO muncul.</p>
+ <p><b>Kotak ungu</b> memberi item. Ketuk kotak item (Enter) untuk memakainya.</p>
+ <p><b>Bintang</b> bikin kart lebih cepat. Dengan 10 bintang, turbo dan perisai tahan lebih lama.</p>
+ <p>🚀 Turbo, 🎯 roket pengejar, 💣 bom menggelinding.</p>
+ <p>🟢 Lem di belakangmu, 🛡️ perisai, ⚡ petir untuk semua lawan di depan.</p>
+</div><div class="row"><button class="go btn" id="bHowX">Mengerti</button></div></div></div>
+<div class="ov" id="pause"><div class="in" style="max-width:420px"><h2>Jeda</h2><div class="row"><button class="go btn" id="bRes">Lanjut</button><button class="btn" id="bRe">Ulang</button><button class="btn snd"></button><button class="btn toMenu">Menu</button></div></div></div>
+<div class="ov" id="result"><div class="in" style="max-width:760px"><h2 id="resT"></h2><div id="resS"></div><ol id="resL"></ol><div class="row"><button class="go btn" id="bNext"></button><button class="btn toMenu">Menu</button></div></div></div>
+<div id="load">Menyiapkan trek…</div>
+<script type="module" src="game.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="../limit.js"></script>
+</body>
+</html>
