@@ -1,10 +1,10 @@
 // Data trek dan pembalap RACE AGAIN (semua orisinal). Titik: [x, tinggi, z]
 export const TRACKS=[
- {id:'pantai',name:'Pantai Kelapa',desc:'Santai, tikungan lebar',sky:0x7fd6ff,fog:0xbfeaff,ground:0xf3d793,hill:0x8fd16a,road:'#8c7f86',edge:['#ff5b4a','#ffffff'],water:0x2bb7d9,tree:'palm',sun:0xfff1cf,
+ {id:'pantai',name:'Pantai Kelapa',desc:'Santai, tikungan lebar',top:0x1763c9,mid:0x55b7f2,low:0xd6f3ff,sunC:0xffe2a8,cloud:0xffffff,cloudS:0x9fc4e6,clouds:.5,sun:[.55,.62,.35],sunI:3.4,hemi:[0xbfe4ff,0xb58a4e,.75],bounce:0xc9a86a,fog:0xb5e2f5,ground:0xe3bf7c,hill:0x4f9a35,water:0x14a3b8,
   pts:[[0,0,0],[90,0,0],[170,3,20],[200,7,90],[150,9,140],[70,5,120],[20,3,160],[40,7,230],[-40,9,270],[-120,5,220],[-110,2,130],[-170,1,70],[-130,0,5]]},
- {id:'gurun',name:'Ngarai Merah',desc:'Naik turun, banyak lompatan',sky:0xffb36b,fog:0xffd3a1,ground:0xd9793f,hill:0xb4532c,road:'#6d5560',edge:['#ffd23c','#3a2430'],water:null,tree:'cactus',sun:0xffe0b0,
+ {id:'gurun',name:'Ngarai Merah',desc:'Naik turun, banyak lompatan',top:0x2f58b8,mid:0xf0a884,low:0xffe0a8,sunC:0xffd2a0,cloud:0xffe9cc,cloudS:0xc9607a,clouds:.52,sun:[.75,.38,-.3],sunI:3.1,hemi:[0xb9c4ff,0xb07850,.95],bounce:0xc96a3a,fog:0xf7c79c,ground:0xdc9a62,hill:0xb8683c,water:null,
   pts:[[0,0,0],[100,4,-10],[190,12,-50],[270,14,0],[260,7,90],[180,4,110],[130,9,70],[80,13,110],[110,8,190],[40,3,240],[-50,6,200],[-40,12,120],[-110,8,80],[-150,2,10],[-80,0,-20]]},
- {id:'salju',name:'Puncak Salju',desc:'Berkelok, paling menantang',sky:0x5a6fc9,fog:0xaec3f2,ground:0xeef5ff,hill:0xcfe0fb,road:'#66769c',edge:['#45d0ff','#ffffff'],water:null,tree:'pine',sun:0xe8eeff,
+ {id:'salju',name:'Puncak Salju',desc:'Berkelok, paling menantang',top:0x101c5e,mid:0x3f6fd8,low:0xf2b6d8,sunC:0xffd9c0,cloud:0xdfe6ff,cloudS:0x6f7fc9,clouds:.56,aurora:.7,sun:[-.5,.42,.6],sunI:2.9,hemi:[0xa9c4ff,0x8fa0d8,.85],bounce:0xc4d4f5,fog:0xa9bdf0,ground:0xe8f1ff,hill:0xd3e2fb,water:null,
   pts:[[0,0,0],[80,3,20],[130,9,90],[210,13,100],[280,9,50],[350,13,90],[340,18,180],[250,14,210],[170,8,180],[100,12,220],[10,14,235],[-45,9,170],[15,5,115],[-45,3,60],[-90,1,10],[-50,0,-30]]}
 ];
 // sp: kecepatan, ac: akselerasi, tn: belok (1 = rata-rata)

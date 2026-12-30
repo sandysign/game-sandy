@@ -9,7 +9,7 @@ Koleksi game HTML5 buat dimainin di HP. Tiap game ada di foldernya sendiri dan b
 | Catur — lawan komputer 5 level atau 2 pemain, jam catur | `catur/` |
 | Jaga Benteng — tower defense, 4 dunia, 9 peta, 4 menara, 20 gelombang | `jaga-benteng/` |
 | Istana Pasir — duel istana 2 pemain real-time, online pakai kode ruangan 4 angka atau lawan komputer | `istana-pasir/` |
-| RACE AGAIN — balap kart 3D, 8 pembalap, 3 trek, drift turbo berantai, item, mode piala | `race-again/` |
+| RACE AGAIN — balap kart 3D, 8 pembalap, 3 trek, drift turbo berantai, item, mode piala, main online sampai 4 orang | `race-again/` |
 
 Main online: aktifkan GitHub Pages (Settings → Pages → branch `main`, folder `/root`).
 
@@ -21,8 +21,13 @@ Main online: aktifkan GitHub Pages (Settings → Pages → branch `main`, folder
 
 ## Lisensi pihak ketiga (RACE AGAIN)
 
-- Mesin 3D: [Three.js](https://threejs.org) 0.188.0, lisensi MIT, lihat `race-again/lib/LICENSE-three.txt`. Berkasnya dibundel dari paket npm resmi (hanya bagian yang dipakai) dengan esbuild.
-- Trek, pembalap, kart, suara, dan musik dibuat khusus untuk game ini lewat kode. Tidak ada aset dari game lain.
+- Mesin 3D: [Three.js](https://threejs.org) 0.187.0, lisensi MIT. Efek cahaya: [postprocessing](https://github.com/pmndrs/postprocessing) 6.39.6, lisensi Zlib. Efek suara: [ZzFX](https://github.com/KilledByAPixel/ZzFX) 1.4.0, lisensi MIT. Ketiganya dari paket npm resmi, dibundel jadi `race-again/lib/engine.min.js` (hanya bagian yang dipakai); teks lisensi ada di folder yang sama.
+- Musik: lagu orisinal yang dimainkan dengan rekaman instrumen FluidR3 GM (Frank Wen dkk., MIT), lihat `race-again/music/LICENSE-FluidR3.txt`.
+- Trek, pembalap, dan kart dibuat khusus untuk game ini lewat kode. Tidak ada aset dari game lain.
+
+## RACE AGAIN: main online
+
+Sampai 4 pemain, sisanya diisi komputer. Firestore proyek Daily Stars (`families/RACE-ROOM-<kode>/...`) hanya dipakai untuk mempertemukan perangkat; selama balapan data dikirim langsung antar perangkat lewat WebRTC, jadi tidak memakan kuota Firestore. Tidak ada server perantara (TURN), sehingga beberapa jaringan seluler atau kantor bisa gagal tersambung. Paling aman di WiFi yang sama.
 
 ## Istana Pasir: main online
 
