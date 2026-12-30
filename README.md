@@ -10,6 +10,7 @@ Koleksi game HTML5 buat dimainin di HP. Tiap game ada di foldernya sendiri dan b
 | Jaga Benteng — tower defense, 4 dunia, 9 peta, 4 menara, 20 gelombang | `jaga-benteng/` |
 | Istana Pasir — duel istana 2 pemain real-time, online pakai kode ruangan 4 angka atau lawan komputer | `istana-pasir/` |
 | RACE AGAIN — balap kart 3D, 8 pembalap, 3 trek, drift turbo berantai, item, mode piala, main online sampai 4 orang | `race-again/` |
+| Perang Balok — tembak-tembakan dunia balok 3D, 3 mode, 3 dunia, balok bisa dihancurkan dan dipasang, main online sampai 6 orang | `perang-balok/` |
 
 Main online: aktifkan GitHub Pages (Settings → Pages → branch `main`, folder `/root`).
 
@@ -28,6 +29,13 @@ Main online: aktifkan GitHub Pages (Settings → Pages → branch `main`, folder
 ## RACE AGAIN: main online
 
 Sampai 4 pemain, sisanya diisi komputer. Firestore proyek Daily Stars (`families/RACE-ROOM-<kode>/...`) hanya dipakai untuk mempertemukan perangkat; selama balapan data dikirim langsung antar perangkat lewat WebRTC, jadi tidak memakan kuota Firestore. Tidak ada server perantara (TURN), sehingga beberapa jaringan seluler atau kantor bisa gagal tersambung. Paling aman di WiFi yang sama.
+
+## Perang Balok
+
+- Main online memakai pola yang sama dengan RACE AGAIN: Firestore (`families/BLOK-ROOM-<kode>/...`) hanya untuk mempertemukan perangkat, lalu data dikirim langsung lewat WebRTC tanpa server TURN. Pemain bisa menyusul saat permainan sudah berjalan. Kalau pembuat ruangan keluar, permainan selesai.
+- Tiap perangkat menggerakkan pemainnya sendiri. Perangkat pembuat ruangan menggerakkan bot dan monster, mencatat skor, dan menentukan urutan perubahan balok supaya dunia di semua perangkat tetap sama. Peta dibuat dari angka acak yang sama, jadi `world.js` bagian pembuat peta tidak boleh memakai `Math.sin` atau `Math.random`.
+- Mesin 3D: [Three.js](https://threejs.org) 0.187.0 (MIT), dibundel jadi `perang-balok/lib/three.min.js` dan hanya berisi bagian yang dipakai. Kelas Three.js baru perlu dibundel ulang.
+- Tekstur, jagoan, monster, dan peta dibuat lewat kode. Musiknya lagu orisinal dengan instrumen FluidR3 GM (MIT). Tidak ada aset Minecraft.
 
 ## Istana Pasir: main online
 
