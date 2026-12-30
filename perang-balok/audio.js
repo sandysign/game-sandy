@@ -9,8 +9,8 @@ export const audio={
   async music(n){want=n;if(!AC||mus?.n===n)return;if(mus){const o=mus;mus=null;o.g.gain.setValueAtTime(o.g.gain.value,AC.currentTime);o.g.gain.linearRampToValueAtTime(0,AC.currentTime+.5);setTimeout(()=>{try{o.s.stop()}catch(e){}},700)}
     try{buf[n]=buf[n]||fetch('music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,q)=>AC.decodeAudioData(b,y,q)));const b=await buf[n];if(want!==n||mus)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopEnd=Math.min(b.duration,LEN[n]);g.gain.value=vol.m?.34:0;s.connect(g);g.connect(out);s.start();mus={n,s,g}}catch(e){delete buf[n]}}};
 let talkB=null;
-// ucapan nomor i; v = suara 0/1, rate mengubah tinggi suara (kecil = berat)
-export const talk=(i,v,rate,vol0)=>{const o=OFF[v*OFF.length/2+i];if(!AC||!vol.s||!talkB||!o||AC.state!=='running'||vol0<.03)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=talkB;s.playbackRate.value=rate;g.gain.value=vol0;s.connect(g);g.connect(out);s.start(0,o[0],o[1]+.12)};
+// ucapan nomor i; rate sedikit di sekitar 1 supaya tidak terdengar persis sama
+export const talk=(i,rate,vol0)=>{const o=OFF[i];if(!AC||!vol.s||!talkB||!o||AC.state!=='running'||vol0<.03)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=talkB;s.playbackRate.value=rate;g.gain.value=vol0;s.connect(g);g.connect(out);s.start(0,o[0],o[1]+.06)};
 const env=(g,v,t,d)=>{g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(out)};
 const tone=(v,type,f0,f1,d,del=0)=>{const t=AC.currentTime+del,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);env(g,v,t,d);o.connect(g);o.start(t);o.stop(t+d+.02)};
 const nz=(v,type,f0,f1,d,del=0)=>{const t=AC.currentTime+del,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseB;b.type=type;b.Q.value=.8;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);env(g,v,t,d);s.connect(b);b.connect(g);s.start(t,Math.random()*.2,d+.02)};
