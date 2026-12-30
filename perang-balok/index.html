@@ -44,7 +44,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #bar button{position:relative;width:clamp(48px,11.5vh,62px);height:clamp(48px,11.5vh,62px);background:#ffffff1c;border:3px solid #ffffff30;padding:0;touch-action:none}#bar button[aria-pressed=true]{border-color:#fff;background:#ffffff4a}#bar img{width:100%;height:100%;display:block;pointer-events:none}#bar b{position:absolute;right:3px;bottom:0;font:16px/1.1 'Lilita One';text-shadow:0 0 3px #000,0 2px 0 #0e1830}
 #ammo{right:var(--R);bottom:var(--B);text-align:right;font-size:46px;line-height:1}#ammo b{font-weight:400}#ammo span{font-size:18px;color:var(--mut)}#ammo em{display:block;font:800 15px Nunito;font-style:normal}.touch #ammo{display:none}
 #dead{position:fixed;inset:0;z-index:3;display:grid;place-content:end center;padding-bottom:26vh;text-align:center;pointer-events:none;background:linear-gradient(#0000 40%,#0e1830b0)}#dead b{font:clamp(34px,8vmin,60px)/1 'Lilita One';color:#fff;text-shadow:0 4px 0 #0e1830}#dead span{font-weight:800;font-size:18px;text-shadow:0 1px 3px #000}
-#bPause{position:fixed;right:var(--R);top:var(--T);width:48px;height:48px;background:#0e1830b8;border-bottom:4px solid #0e1830;z-index:3;display:none;place-items:center}.playing #bPause{display:grid}
+#bPause,#bPov{position:fixed;right:var(--R);top:var(--T);width:48px;height:48px;background:#0e1830b8;border-bottom:4px solid #0e1830;z-index:3;display:none;place-items:center}.playing #bPause,.playing #bPov{display:grid}#bPov{right:calc(var(--R) + 54px)}
 .ctl{position:fixed;z-index:3;display:none;touch-action:none;place-items:center;background:#0e183080;border:4px solid #ffffff90;padding:0;border-radius:14px}.touch.playing .ctl{display:grid}.ctl svg{width:52%;height:52%;pointer-events:none}.ctl.dn{background:#ffffff50}
 #bFire{right:calc(var(--R) + 14px);bottom:calc(var(--B) + 58px);width:clamp(92px,23vh,122px);aspect-ratio:1;background:#e0483ec9;border-color:#fff}#bFire.dn{background:#ff7a6e}
 #bJump{right:calc(var(--R) + clamp(122px,30vh,158px));bottom:calc(var(--B) + 14px + clamp(48px,11.5vh,62px));width:clamp(66px,16vh,86px);aspect-ratio:1}
@@ -71,7 +71,7 @@ input:not([type=range]){font:800 20px Nunito,sans-serif;min-height:52px;width:10
 #eL{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#eL li{display:flex;gap:10px;align-items:center;background:var(--panel);padding:3px 14px 3px 4px}#eL li.tr{background:#93322b}#eL li.tb{background:#274f94}#eL span{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#eL small{color:#dfe8fa;white-space:nowrap}#eL b{font:26px 'Lilita One';font-weight:400;color:var(--gold)}
 .how{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}.how p{margin:0 0 10px}.how b{color:var(--gold)}#pause .in{max-width:520px}#pause .row .btn{flex:1 1 200px}#sens{width:100%;height:44px;accent-color:var(--gold)}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font:30px 'Lilita One',sans-serif}
-body #gsPill{left:auto;right:calc(var(--R) + 58px);bottom:auto;top:calc(var(--T) + 8px)}body:not(.playing) #gsPill{right:auto;left:50%;transform:translateX(-50%);top:4px}
+body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T) + 8px)}body:not(.playing) #gsPill{right:auto;left:50%;transform:translateX(-50%);top:4px}
 @media (max-width:620px){.cols,.how,#oA{grid-template-columns:1fr}#oHs{grid-template-columns:repeat(4,1fr)}#eL{grid-template-columns:1fr}.dd{flex-wrap:wrap}.dd button{flex:1 1 40%}#top div{min-width:0;padding:4px 9px}#top b{font-size:21px}#top small{font-size:11px}}
 @media (max-width:760px) and (orientation:portrait){.playing #top{top:calc(var(--T) + 56px)}#feed{top:calc(var(--T) + 116px)}#boss{top:calc(var(--T) + 120px)}.touch #hud{bottom:calc(var(--B) + 8px)}#bFire{bottom:calc(var(--B) + 116px)}#bJump{bottom:calc(var(--B) + 116px)}#bZoom,#bLoad{bottom:calc(var(--B) + 250px)}#jh{bottom:calc(var(--B) + 130px)}}
 @media (max-width:430px){.cd{grid-template-columns:1fr}.cd button{min-height:56px}}
@@ -90,6 +90,7 @@ body #gsPill{left:auto;right:calc(var(--R) + 58px);bottom:auto;top:calc(var(--T)
 <div id="flash" aria-live="polite"></div>
 <div id="dead" hidden><b id="deadT"></b><span id="deadS"></span></div>
 <button id="bPause" aria-label="Jeda"><svg width="22" height="22" viewBox="0 0 22 22" fill="#fff"><path d="M4 3h5v16H4zM13 3h5v16h-5z"/></svg></button>
+<button id="bPov" aria-label="Ganti sudut pandang"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8" fill="#fff"/></svg></button>
 <div id="joy"><i></i></div><div class="h" id="jh">Jalan</div>
 <button class="ctl" id="bFire" aria-label="Tembak"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></svg></button>
 <button class="ctl" id="bJump" aria-label="Lompat"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 3 13h5v8h8v-8h5z"/></svg></button>
@@ -111,16 +112,17 @@ body #gsPill{left:auto;right:calc(var(--R) + 58px);bottom:auto;top:calc(var(--T)
 </div></div>
 <div class="ov" id="how"><div class="in"><h2>Cara main</h2><div class="how">
  <p><b>iPad dan HP.</b> Geser jempol kiri untuk jalan dan jempol kanan untuk melihat. Tahan tombol merah untuk menembak sambil digeser.</p>
- <p><b>Laptop.</b> WASD jalan, mouse membidik, klik kiri tembak, klik kanan bidik dekat, spasi lompat, 1 sampai 5 ganti senjata, R isi ulang.</p>
+ <p><b>Laptop.</b> WASD jalan, mouse membidik, klik kiri tembak, klik kanan bidik dekat, spasi lompat, 1 sampai 5 ganti senjata, R isi ulang, V ganti pandangan.</p>
+ <p><b>Pandangan.</b> Ketuk ikon mata di kanan atas untuk ganti: dari mata, dari belakang jagoanmu, atau dari jauh.</p>
  <p><b>Tembak otomatis.</b> Di layar sentuh, senjata menembak sendiri saat bidikan kena lawan. Bisa dimatikan di menu jeda.</p>
  <p><b>Hancurkan dan bangun.</b> Tembak balok sampai pecah untuk mengumpulkannya. Pilih kotak kelima lalu tembak untuk memasang balok.</p>
  <p><b>Pelontar Bom</b> menghancurkan dinding. Tembak ke bawah kaki sendiri untuk melompat tinggi.</p>
  <p><b>Hati</b> menambah nyawa. <b>Peti hijau</b> mengisi bom dan balok.</p>
- <p><b>Lawan Monster.</b> Nyawa dipakai bersama satu tim. Raja Golem datang di gelombang 5 dan 10.</p>
+ <p><b>Lawan Monster.</b> Semua monster membawa senjata, jadi berlindunglah di balik balok. Nyawa dipakai bersama satu tim. Raja Golem datang di gelombang 5 dan 10.</p>
  <p><b>Main bareng</b> paling lancar di WiFi yang sama.</p>
  </div><div class="row"><button class="btn go" id="bHowX">Mengerti</button></div></div></div>
 <div class="ov" id="pause"><div class="in"><h2 id="pT">Jeda</h2><div id="pI"></div><label>Kecepatan melihat<input type="range" id="sens" min=".4" max="2" step=".1"></label>
- <div class="row"><button class="btn aut"></button><button class="btn" id="bHow2">Cara main</button><button class="btn snd"></button><button class="btn mus"></button></div><div class="row"><button class="btn go" id="bRes">Lanjut</button><button class="btn" id="bQuit">Keluar ke menu</button></div></div></div>
+ <div class="row"><button class="btn pov"></button><button class="btn aut"></button><button class="btn" id="bHow2">Cara main</button><button class="btn snd"></button><button class="btn mus"></button></div><div class="row"><button class="btn go" id="bRes">Lanjut</button><button class="btn" id="bQuit">Keluar ke menu</button></div></div></div>
 <div class="ov" id="end"><div class="in"><h2 id="eT"></h2><div id="eS"></div><ol id="eL"></ol><div class="row"><button class="btn go" id="bAgain">Main lagi</button><button class="btn on2" id="bRoom">Ke ruangan</button><button class="btn" id="bMenu">Menu</button></div><p id="eW">Tunggu pembuat ruangan memulai lagi, atau kembali ke ruangan.</p></div></div>
 <div id="load">Menyusun balok…</div>
 <script src="../limit.js"></script>
