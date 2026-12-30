@@ -6,7 +6,7 @@ import {World,MAPS,B,BLOCKS,COLORS,W,D,H,SEA,at} from './world.js';
 import {atlas,hero,mob,gun,boxes,bodyMat,HEROES,MOBS,TEAMC} from './art.js';
 import {Net,MAXP} from './net.js';
 import {audio,sfx,talk} from './audio.js';
-import {LINES,TALK} from './talk.js';
+import {LINES,OFF,WHO} from './talk.js';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],clamp=(v,a,b)=>v<a?a:v>b?b:v,r2=v=>Math.round(v*100)/100,rnd=(a,b)=>a+Math.random()*(b-a),num=v=>Number.isFinite(+v)?+v:0;
 const LS='perangbalok.v1';
@@ -137,7 +137,7 @@ function hurt(q,a,by,head,dir){ // dipanggil di perangkat penembak
   if(!q.alive||G.over)return;if(by&&by.kind!=='p')a*=DIFF[G.diff].dmg;a=Math.max(1,Math.round(a));
   if(by&&by===G.me){sfx(head?'head':'hit');mark(a,head)}
   const m={k:'h',id:q.id,a,by:by?.id,kx:dir?r2(dir[0]):0,kz:dir?r2(dir[2]):0};if(q.mine)onHurt(m);else send(m)}
-function onHurt(m){const q=G.ents.get(m.id);if(!q||!q.mine||!q.alive||G.over||q.inv>performance.now())return;const a=clamp(num(m.a),0,200),by=G.ents.get(m.by);q.hp-=a;q.quiet=0;q.flash=.12;const kb=q.kind==='mob'?(q.type==='raja'?0:q.type==='golem'?.6:2.4):2;q.vx+=num(m.kx)*kb;q.vz+=num(m.kz)*kb;if(by&&q.kind!=='p'){q.ai.tg=by.id;if(Math.random()<.16)say(q,q.hp<q.mhp*.35&&G.mode!=='bebas'?'mundur':'kena')}
+function onHurt(m){const q=G.ents.get(m.id);if(!q||!q.mine||!q.alive||G.over||q.inv>performance.now())return;const a=clamp(num(m.a),0,200),by=G.ents.get(m.by);q.hp-=a;q.quiet=0;q.flash=.12;const kb=q.kind==='mob'?(q.type==='raja'?0:q.type==='golem'?.6:2.4):2;q.vx+=num(m.kx)*kb;q.vz+=num(m.kz)*kb;if(by&&q.kind!=='p'){q.ai.tg=by.id;if(Math.random()<.1)say(q,q.hp<q.mhp*.35&&G.mode!=='bebas'?'mundur':'kena')}
   if(q===G.me){sfx('hurt');hudHp();$('#hurt').classList.remove('on');void $('#hurt').offsetWidth;$('#hurt').classList.add('on');if(by){const an=Math.atan2(by.x-q.x,by.z-q.z);G.hd={a:an,t:1.2}}}
   if(q.hp<=0){q.hp=0;const d={k:'die',id:q.id,by:m.by};onDie(d,NET?.id);send(d)}}
 function onDie(m){const q=G.ents.get(m.id);if(!q||!q.alive)return;const by=G.ents.get(m.by);q.alive=false;q.hp=0;q.m.visible=false;const c=q.kind==='mob'?MOBS[q.type].c:(HEROES.find(h=>h.id===q.skin)||HEROES[0]).c;puff(q.x,q.y+q.h/2,q.z,c,q.kind==='mob'?20:26,4,.2,3.5);puff(q.x,q.y+q.h/2,q.z,0xffffff,8,3,.12,3);
@@ -213,21 +213,23 @@ function onAdd(d){if(!d||G.ents.has(String(d.id))||(d.kind==='mob'&&!MOBS[d.type
 function onScore(m){for(const[id,s,k,d]of m.s||[]){const e=G.ents.get(id);if(e){e.s=num(s);e.k=num(k);e.d=num(d)}}if(Array.isArray(m.ts))G.ts=m.ts.map(num);G.tl=num(m.tl);G.wv=num(m.wv);G.lf=num(m.lf);G.lv=num(m.lv);G.nx=num(m.nx);hudS()}
 
 /* ---------- percakapan ---------- (dipilih pembuat ruangan, terdengar di semua perangkat) */
-const VOICE={slimo:[1,1.42],jamur:[1,1.18],golem:[0,.82],raja:[0,.68]};
-function say(e,grp,force){if(!isHost()||G.demo||G.over||!e||!e.alive||e.kind==='p')return false;const T=G.t;if(!force&&(T-(G.syT??-9)<1.9||T-(e.syT??-9)<5))return false;let[a,n]=TALK[grp];if(G.mode==='bebas')n={lihat:4,kena:2,menang:3}[grp]||0;if(!n)return false;let l=a+Math.floor(Math.random()*n);if(l===G.syL&&n>1)l=a+(l-a+1)%n;G.syT=e.syT=T;G.syL=l;const m={k:'say',id:e.id,l};onSay(m);send(m);return true}
+// setiap tokoh punya suara dan kalimatnya sendiri; bot memakai suara cowok atau cewek
+const vox=e=>{if(e.kind==='mob')return e.type;let h=0;for(const c of e.id)h=h*31+c.charCodeAt(0)|0;return h&1&&WHO.cewek?'cewek':'cowok'};
+function say(e,grp,force){if(!isHost()||G.demo||G.over||!e||!e.alive||e.kind==='p')return 0;const T=G.t;if(T<(G.syT??0)||!force&&T-(e.syT??-9)<6)return 0;const q=WHO[vox(e)]?.[grp];if(!q)return 0;let[a,n]=q;if(G.mode==='bebas')n={lihat:2,kena:2,menang:2}[grp]||0;if(!n)return 0;let l=a+Math.floor(Math.random()*n);for(let i=0;i<n&&(G.syR||(G.syR=[])).includes(l);i++)l=a+(l-a+1)%n;G.syR.unshift(l);G.syR.length=Math.min(G.syR.length,6);e.syT=T;G.syT=T+OFF[l][1]+.6; // satu orang bicara pada satu waktu
+  const m={k:'say',id:e.id,l};onSay(m);send(m);return OFF[l][1]}
 const pals=(e,r=26)=>[...G.ents.values()].filter(q=>q!==e&&q.alive&&q.kind!=='p'&&!foe(e,q)&&Math.hypot(q.x-e.x,q.z-e.z)<r);
 const pick1=a=>a[Math.random()*a.length|0];
 function chatter(dt){ // obrolan saat mengejar, lalu temannya menjawab
   if(G.rp&&(G.rp.t-=dt)<=0){const e=G.ents.get(G.rp.id);G.rp=null;if(e?.alive)say(e,'jawab',true)}
   G.ch=(G.ch??3)-dt;if(G.ch>0)return;G.ch=rnd(4,7.5);const L=[...G.ents.values()].filter(e=>e.alive&&e.kind!=='p'&&e.ai.see&&(G.ents.get(e.ai.tg)?.kind==='p'||hum().some(h=>!foe(h,e)&&Math.hypot(h.x-e.x,h.z-e.z)<20)));const e=pick1(L);if(!e)return;
-  const own=G.mode==='tim'&&hum().some(h=>h.team===e.team);if(say(e,own&&Math.random()<.6?'kawan':e.type==='raja'?'raja':'lihat')&&G.mode!=='bebas'&&Math.random()<.65){const p=pick1(pals(e));if(p)G.rp={id:p.id,t:1.25}}}
+  const own=G.mode==='tim'&&hum().some(h=>h.team===e.team);const d=say(e,own&&Math.random()<.6?'kawan':'lihat');if(d&&G.mode!=='bebas'&&Math.random()<.65){const p=pick1(pals(e).filter(q=>q.type!=='raja'));if(p)G.rp={id:p.id,t:d+.7}}}
 function onSay(m){const e=G.ents.get(m.id),t=LINES[m.l];if(!e||!t||!e.alive||G.demo)return;
-  let h=0;for(const c of e.id)h=h*31+c.charCodeAt(0)|0;const[v,r]=VOICE[e.type]||[h&1,1.04+(h&6)*.02],d=Math.hypot(e.x-cam.position.x,e.z-cam.position.z);talk(m.l,v,r,e.type==='raja'?1:clamp(1.05-d/42,.12,.95));
-  bubble(e,t);const l=document.createElement('li'),b=document.createElement('b');b.textContent=e.name;if(G.mode==='tim')b.className=e.team?'tb':'tr';l.append(b,': '+t);feedAdd(l)}
-function bubble(e,t){if(e.bb)popB(e);const c=document.createElement('canvas'),g=c.getContext('2d'),F='30px "Lilita One",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+36;c.width=w;c.height=70;g.font=F;g.fillStyle='#0e1830';g.fillRect(0,0,w,54);g.fillRect(w/2-10,54,20,8);g.fillRect(w/2-5,62,10,8);g.fillStyle='#fff';g.fillRect(4,4,w-8,46);g.fillRect(w/2-6,50,12,6);g.fillStyle='#16233f';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,28);
-  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:x,transparent:true,depthTest:false,fog:false}));s.renderOrder=5;s.center.set(.5,0);s.a=w/70;G.X.sc.add(s);e.bb=s;e.bbT=2.1}
+  const d=Math.hypot(e.x-cam.position.x,e.z-cam.position.z);talk(m.l,(e.type==='slimo'?1.06:1)*rnd(.98,1.02),e.type==='raja'?1:clamp(1.05-d/42,.12,.95));
+  bubble(e,t,Math.max(2,OFF[m.l][1]+.5));const l=document.createElement('li'),b=document.createElement('b');b.textContent=e.name;if(G.mode==='tim')b.className=e.team?'tb':'tr';l.append(b,': '+t);feedAdd(l)}
+function bubble(e,t,dur){if(e.bb)popB(e);const c=document.createElement('canvas'),g=c.getContext('2d'),F='30px "Lilita One",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+36;c.width=w;c.height=70;g.font=F;g.fillStyle='#0e1830';g.fillRect(0,0,w,54);g.fillRect(w/2-10,54,20,8);g.fillRect(w/2-5,62,10,8);g.fillStyle='#fff';g.fillRect(4,4,w-8,46);g.fillRect(w/2-6,50,12,6);g.fillStyle='#16233f';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,28);
+  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:x,transparent:true,depthTest:false,fog:false}));s.renderOrder=5;s.center.set(.5,0);s.a=w/70;G.X.sc.add(s);e.bb=s;e.bbT=e.bbD=dur}
 function popB(e){const s=e.bb;if(!s)return;s.parent?.remove(s);s.material.map.dispose();s.material.dispose();e.bb=null}
-function bubbles(dt){for(const e of G.ents.values()){const s=e.bb;if(!s)continue;if((e.bbT-=dt)<=0||!e.alive){popB(e);continue}const y=e.y+e.h+(e.tag?.75:.3);s.position.set(e.x,y,e.z);const k=clamp(s.position.distanceTo(cam.position)*.062,.32,2.1)*cam.fov/75*Math.min(1,(2.1-e.bbT)*9+.3);s.scale.set(k*s.a,k,1)}}
+function bubbles(dt){for(const e of G.ents.values()){const s=e.bb;if(!s)continue;if((e.bbT-=dt)<=0||!e.alive){popB(e);continue}const y=e.y+e.h+(e.tag?.75:.3);s.position.set(e.x,y,e.z);const k=clamp(s.position.distanceTo(cam.position)*.062,.32,2.1)*cam.fov/75*Math.min(1,(e.bbD-e.bbT)*9+.3);s.scale.set(k*s.a,k,1)}}
 
 /* ---------- otak bot dan monster (di perangkat pembuat ruangan) ---------- */
 function field(t){let f=G.fields.get(t.id);const n=G.t;if((!f||n-f.t>.7)&&G.fb>0){G.fb--;if(!f)G.fields.set(t.id,f={});f.t=n;f.f=G.X.w.field(t.x,t.y,t.z)}return f?.f}

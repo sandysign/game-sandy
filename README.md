@@ -36,7 +36,7 @@ Sampai 4 pemain, sisanya diisi komputer. Firestore proyek Daily Stars (`families
 - Tiap perangkat menggerakkan pemainnya sendiri. Perangkat pembuat ruangan menggerakkan bot dan monster, mencatat skor, dan menentukan urutan perubahan balok supaya dunia di semua perangkat tetap sama. Peta dibuat dari angka acak yang sama, jadi `world.js` bagian pembuat peta tidak boleh memakai `Math.sin` atau `Math.random`.
 - Mesin 3D: [Three.js](https://threejs.org) 0.187.0 (MIT), dibundel jadi `perang-balok/lib/three.min.js` dan hanya berisi bagian yang dipakai. Kelas Three.js baru perlu dibundel ulang.
 - Tekstur, jagoan, monster, dan peta dibuat lewat kode. Musiknya lagu orisinal dengan instrumen FluidR3 GM (MIT). Tidak ada aset Minecraft.
-- Ucapan musuh ada di `perang-balok/music/suara.mp3` (suara sintetis Bahasa Indonesia, pria dan wanita); potongan waktunya ada di `perang-balok/talk.js`.
+- Ucapan musuh ada di `perang-balok/music/suara.mp3`, dibuat dengan ElevenLabs (elevenlabs.io, paket gratis, nonkomersial), satu suara untuk tiap tokoh. Potongan waktu dan kalimatnya ada di `perang-balok/talk.js`.
 
 ## Istana Pasir: main online
 
