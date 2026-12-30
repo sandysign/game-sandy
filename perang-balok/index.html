@@ -16,7 +16,7 @@
 @font-face{font-family:'Lilita One';src:url(fonts/lilita.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito-600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito-800.woff2) format('woff2');font-weight:800;font-display:swap}
-:root{color-scheme:dark;--bg:#16233f;--panel:#24365c;--dk:#0e1830;--ink:#fff9ea;--mut:#b9c8e6;--gold:#ffd23c;--red:#e0483e;--blue:#3b7bdf;--grass:#6cc04e;--L:max(14px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--T:max(10px,env(safe-area-inset-top));--B:max(14px,env(safe-area-inset-bottom))}
+:root{--M:clamp(96px,27vh,168px);color-scheme:dark;--bg:#16233f;--panel:#24365c;--dk:#0e1830;--ink:#fff9ea;--mut:#b9c8e6;--gold:#ffd23c;--red:#e0483e;--blue:#3b7bdf;--grass:#6cc04e;--L:max(14px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--T:max(10px,env(safe-area-inset-top));--B:max(14px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:800 16px/1.2 Nunito,sans-serif;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
@@ -28,7 +28,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #top div{background:#0e1830b8;padding:4px 14px 5px;min-width:84px;border-bottom:4px solid #0e1830}#top small{display:block;font:800 12px/1.2 Nunito;color:var(--mut);text-shadow:none;white-space:nowrap}#top b{font-size:26px;line-height:1;font-weight:400}#top s{text-decoration:none;font-size:.62em;color:var(--mut)}
 #top .tr{background:#b5342ccc}#top .tb{background:#2a5fb8cc}#top .tr small,#top .tb small{color:#fff}
 #boss{left:50%;top:calc(var(--T) + 62px);transform:translateX(-50%);width:min(46vw,380px);text-align:center;font-size:17px}#boss div{height:14px;background:#0e1830;border:3px solid #0e1830}#boss i{display:block;height:100%;background:var(--gold)}
-#feed{left:var(--L);top:var(--T);list-style:none;margin:0;padding:0;font:800 14px/1.3 Nunito}#feed li{background:#0e183099;padding:3px 9px;margin-bottom:3px;width:max-content;max-width:36vw;text-shadow:none}#feed .tr{color:#ff9d95}#feed .tb{color:#9cc4ff}#feed .me{color:var(--gold)}
+#mini{left:var(--L);top:var(--T);width:var(--M);height:var(--M);border:4px solid #0e1830;pointer-events:auto;touch-action:none;cursor:pointer}#big{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:8px;background:#0e183099;touch-action:none}#bigC{width:min(78vh,92vw);height:min(78vh,92vw);border:5px solid #0e1830}#big p{margin:0;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:15px}#big i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;border:2px solid #0e1830}
+#feed{left:var(--L);top:calc(var(--T) + var(--M) + 6px);list-style:none;margin:0;padding:0;font:800 14px/1.3 Nunito}#feed li{background:#0e183099;padding:3px 9px;margin-bottom:3px;width:max-content;max-width:36vw;text-shadow:none}#feed .tr{color:#ff9d95}#feed .tb{color:#9cc4ff}#feed .me{color:var(--gold)}
 #cross{left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);--c:#fff;background:linear-gradient(var(--c),var(--c)) 50% 0/3px 8px,linear-gradient(var(--c),var(--c)) 50% 100%/3px 8px,linear-gradient(var(--c),var(--c)) 0 50%/8px 3px,linear-gradient(var(--c),var(--c)) 100% 50%/8px 3px;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
 #cross.hot{--c:#ff6a5e}#cross.x{--c:var(--gold);transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}
 #mark{left:calc(50% + 26px);top:calc(50% - 36px);font-size:24px;color:#fff;opacity:0}#mark.head{color:var(--gold)}#mark.on{animation:mk .7s}@keyframes mk{0%{opacity:1;transform:scale(1.3)}20%{transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
@@ -42,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #hp::before,#hp i{content:'';position:absolute;inset:0;-webkit-mask:var(--i) 0 0/var(--h) var(--h) repeat-x;mask:var(--i) 0 0/var(--h) var(--h) repeat-x}#hp::before{background:#0e1830c0}#hp i{right:auto;width:100%;background:linear-gradient(#ff7a80 25%,#f0394c 25% 75%,#c4253a 75%)}
 #bar{display:flex;pointer-events:auto;background:#0e1830b8;border:4px solid #0e1830}
 #bar button{position:relative;width:clamp(48px,11.5vh,62px);height:clamp(48px,11.5vh,62px);background:#ffffff1c;border:3px solid #ffffff30;padding:0;touch-action:none}#bar button[aria-pressed=true]{border-color:#fff;background:#ffffff4a}#bar img{width:100%;height:100%;display:block;pointer-events:none}#bar b{position:absolute;right:3px;bottom:0;font:16px/1.1 'Lilita One';text-shadow:0 0 3px #000,0 2px 0 #0e1830}
-#ammo{right:var(--R);bottom:var(--B);text-align:right;font-size:46px;line-height:1}#ammo b{font-weight:400}#ammo span{font-size:18px;color:var(--mut)}#ammo em{display:block;font:800 15px Nunito;font-style:normal}.touch #ammo{display:none}
+#ammo{right:var(--R);bottom:var(--B);text-align:right;font-size:46px;line-height:1}#ammo b{font-weight:400}#ammo span{font-size:18px;color:var(--mut)}#ammo em{display:block;font:800 15px Nunito;font-style:normal}.touch #ammo{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--B) + clamp(48px,11.5vh,62px) + clamp(17px,4.4vh,24px) + 20px);font-size:24px;white-space:nowrap}.touch #ammo span{font-size:17px}.touch #ammo em{display:none}#bar .mt img{opacity:.3;filter:grayscale(1)}#bar .mt b{color:#ff8a80}
 #dead{position:fixed;inset:0;z-index:3;display:grid;place-content:end center;padding-bottom:26vh;text-align:center;pointer-events:none;background:linear-gradient(#0000 40%,#0e1830b0)}#dead b{font:clamp(34px,8vmin,60px)/1 'Lilita One';color:#fff;text-shadow:0 4px 0 #0e1830}#dead span{font-weight:800;font-size:18px;text-shadow:0 1px 3px #000}
 #bPause,#bPov{position:fixed;right:var(--R);top:var(--T);width:48px;height:48px;background:#0e1830b8;border-bottom:4px solid #0e1830;z-index:3;display:none;place-items:center}.playing #bPause,.playing #bPov{display:grid}#bPov{right:calc(var(--R) + 54px)}
 .ctl{position:fixed;z-index:3;display:none;touch-action:none;place-items:center;background:#0e183080;border:4px solid #ffffff90;padding:0;border-radius:14px}.touch.playing .ctl{display:grid}.ctl svg{width:52%;height:52%;pointer-events:none}.ctl.dn{background:#ffffff50}
@@ -73,7 +74,7 @@ input:not([type=range]){font:800 20px Nunito,sans-serif;min-height:52px;width:10
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font:30px 'Lilita One',sans-serif}
 body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T) + 8px)}body:not(.playing) #gsPill{right:auto;left:50%;transform:translateX(-50%);top:4px}
 @media (max-width:620px){.cols,.how,#oA{grid-template-columns:1fr}#oHs{grid-template-columns:repeat(4,1fr)}#eL{grid-template-columns:1fr}.dd{flex-wrap:wrap}.dd button{flex:1 1 40%}#top div{min-width:0;padding:4px 9px}#top b{font-size:21px}#top small{font-size:11px}}
-@media (max-width:760px) and (orientation:portrait){.playing #top{top:calc(var(--T) + 56px)}#feed{top:calc(var(--T) + 116px)}#boss{top:calc(var(--T) + 120px)}.touch #hud{bottom:calc(var(--B) + 8px)}#bFire{bottom:calc(var(--B) + 116px)}#bJump{bottom:calc(var(--B) + 116px)}#bZoom,#bLoad{bottom:calc(var(--B) + 250px)}#jh{bottom:calc(var(--B) + 130px)}}
+@media (max-width:760px) and (orientation:portrait){:root{--M:104px}.touch #ammo{left:auto;right:var(--R);transform:none;bottom:auto;top:calc(var(--T) + 116px)}.playing #top{top:calc(var(--T) + 56px);left:auto;right:var(--R);transform:none}#feed{max-width:60vw}#boss{top:calc(var(--T) + 120px)}.touch #hud{bottom:calc(var(--B) + 8px)}#bFire{bottom:calc(var(--B) + 116px)}#bJump{bottom:calc(var(--B) + 116px)}#bZoom,#bLoad{bottom:calc(var(--B) + 250px)}#jh{bottom:calc(var(--B) + 130px)}}
 @media (max-width:430px){.cd{grid-template-columns:1fr}.cd button{min-height:56px}}
 @media (max-height:480px){#online h2{font-size:26px}#oCode{font-size:46px}#oDs button{font-size:14px;padding:0 4px}#online .top{padding:0}#oMsg{min-height:0}h1{font-size:36px}h3{margin:7px 0 5px;font-size:17px}.cols{gap:0 16px}.cd button{min-height:44px;padding:4px 8px;justify-content:center}.cd b{font-size:15px}.cd span{display:none}.dd button{min-height:44px}.hs{gap:5px}.hs img{aspect-ratio:1/.68}.hs button{font-size:14px;padding-bottom:3px}.top{padding-bottom:0;flex-wrap:nowrap}.top .btn{padding:0 11px;font-size:14px}#oHs img{aspect-ratio:1/.8}.act{position:sticky;bottom:0;margin-top:8px}.btn{min-height:44px}.btn.go,.btn.on2{min-height:46px;font-size:20px}#top b{font-size:21px}#top div{min-width:70px;padding:2px 10px 3px}}
 @media (prefers-reduced-motion:reduce){#flash.on{animation-timing-function:steps(3)}.lowhp #hurt{animation:none;opacity:.35}}
@@ -81,6 +82,8 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
 </head>
 <body>
 <canvas id="cv"></canvas><div id="scope"></div><div id="hurt"></div>
+<canvas class="h" id="mini" width="240" height="240" role="button" aria-label="Peta, ketuk untuk membesarkan"></canvas>
+<div id="big" hidden><canvas id="bigC" width="792" height="792"></canvas><p><span><i style="background:#fff"></i>Kamu</span><span><i style="background:#7de0ff"></i>Kawan</span><span><i style="background:#ff3b30"></i>Musuh</span><span><i style="background:#ffd23c"></i>Peluru</span><span><i style="background:#3fd07b"></i>Bom dan balok</span><span><i style="background:#ff5b6b"></i>Nyawa</span></p></div>
 <ul class="h" id="feed" aria-live="polite"></ul>
 <div class="h" id="top"></div>
 <div class="h" id="boss" hidden>Raja Golem<div><i></i></div></div>
@@ -117,7 +120,8 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
  <p><b>Tembak otomatis.</b> Di layar sentuh, senjata menembak sendiri saat bidikan kena lawan. Bisa dimatikan di menu jeda.</p>
  <p><b>Hancurkan dan bangun.</b> Tembak balok sampai pecah untuk mengumpulkannya. Pilih kotak kelima lalu tembak untuk memasang balok.</p>
  <p><b>Pelontar Bom</b> menghancurkan dinding. Tembak ke bawah kaki sendiri untuk melompat tinggi.</p>
- <p><b>Hati</b> menambah nyawa. <b>Peti hijau</b> mengisi bom dan balok.</p>
+ <p><b>Peluru terbatas.</b> Peluru diberi sekali di awal. Kalau habis, ambil <b>kotak kuning</b>. Peti hijau berisi bom dan balok, hati menambah nyawa.</p>
+ <p><b>Peta.</b> Lihat kiri atas untuk mencari kotak dan musuh. Ketuk petanya (atau tombol M) untuk membesarkan.</p>
  <p><b>Lawan Monster.</b> Semua monster membawa senjata, jadi berlindunglah di balik balok. Nyawa dipakai bersama satu tim. Raja Golem datang di gelombang 5 dan 10.</p>
  <p><b>Main bareng</b> paling lancar di WiFi yang sama.</p>
  </div><div class="row"><button class="btn go" id="bHowX">Mengerti</button></div></div></div>
