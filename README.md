@@ -37,6 +37,7 @@ Sampai 4 pemain, sisanya diisi komputer. Firestore proyek Daily Stars (`families
 - Mesin 3D: [Three.js](https://threejs.org) 0.187.0 (MIT), dibundel jadi `perang-balok/lib/three.min.js` dan hanya berisi bagian yang dipakai. Kelas Three.js baru perlu dibundel ulang.
 - Tekstur, jagoan, monster, dan peta dibuat lewat kode. Musiknya lagu orisinal dengan instrumen FluidR3 GM (MIT). Tidak ada aset Minecraft.
 - Lokasi Perang Balok: Desa Hijau, Kuil Gurun, Benteng Salju, Pulau Bajak Laut, Gunung Berapi, dan Stasiun Bulan. Semua dibuat lewat kode di `perang-balok/world.js`, dan hasilnya harus sama di semua perangkat.
+- Siang, malam, dan cuaca Perang Balok dihitung di `perang-balok/suasana.js` dari waktu permainan, jadi sama di semua perangkat.
 - Ucapan musuh ada di `perang-balok/music/suara.mp3`, dibuat dengan ElevenLabs (elevenlabs.io, paket gratis, nonkomersial), satu suara untuk tiap tokoh. Potongan waktu dan kalimatnya ada di `perang-balok/talk.js`.
 
 ## Istana Pasir: main online

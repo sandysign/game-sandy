@@ -9,6 +9,7 @@ export const BLOCKS=[null,[0,1,2,3],[2,2,2,3],[3,3,3,6],[4,4,4,3],[5,5,5,4],[7,6
 // cairan bisa dilewati badan dan peluru
 export const liq=b=>b===B.WATER||b===B.LAVA;
 const GLOW={[B.LAMP]:1.7,[B.LAVA]:1.5,[B.MAGMA]:1.3,[B.NEON]:1.6};
+const LMAX=9;
 export const COLORS=[0,0x6fbf45,0x8f6239,0x8b8f96,0xe8d596,0xb98a52,0x7a5a35,0x4f9a3a,0x7e8288,0xcfeef5,0xf4f9ff,0x9fd4f2,0xb4573f,0xdcc07c,0x3f8fd8,0x44464d,0xd8433b,0x3a76d8,0xc9914a,0x4c9a46,0xffe08a,0xffcf3a,0xeee6d6,0x8a4a3c,0x2f6b4d,0x7d9466,0xff7a1e,0xb9bcc6,0xe4e9f0,0x2b4f9e,0xff5ad0,0x4a4550,0xd8541e,0x2a2c36,0x6e6468,0x5ff2ff];
 const see=new Uint8Array(64);for(const b of[0,B.LEAF,B.GLASS,B.WATER,B.PINE,B.CACTUS])see[b]=1;
 export const at=(x,y,z)=>x+W*(z+D*y);
@@ -31,8 +32,8 @@ export class World{
   put(x,y,z,t){if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return;this.b[at(x,y,z)]=t}
   // perubahan saat bermain
   edit(i,t){if(!(i>=0&&i<N)||this.b[i]===B.BED||!(t>=0&&t<BLOCKS.length))return false;const x=i%W,z=(i/W|0)%D,y=i/(W*D)|0;
-    if(this.b[i]===t)return false;this.b[i]=t;this.edits.set(i,t);this.dmg.delete(i);
-    const c=(a,b)=>{if(a>=0&&b>=0&&a<W&&b<D)this.dirty.add((a/CH|0)+(b/CH|0)*(W/CH))};c(x,z);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])c(x+a,z+b);return true}
+    if(this.b[i]===t)return false;const gl=GLOW[t]||GLOW[this.b[i]];this.ld=true;this.b[i]=t;this.edits.set(i,t);this.dmg.delete(i);
+    const c=(a,b)=>{if(a>=0&&b>=0&&a<W&&b<D)this.dirty.add((a/CH|0)+(b/CH|0)*(W/CH))};c(x,z);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])c(x+a,z+b);if(gl)for(const a of[-LMAX,0,LMAX])for(const b of[-LMAX,0,LMAX])c(x+a,z+b);return true}
 
   /* ---------- pembuat peta ---------- */
   gen(){
@@ -187,9 +188,16 @@ export class World{
     for(const[x,z,h]of[[24,22,8],[46,26,10],[47,38+13,8],[22,40,10]]){const g=this.flat(x,z,2,2,0);this.box(x,g,z,2,1,2,B.PAD);const a=x+3,t=g+h;this.box(a,t,z-1,5,1,5,B.METAL);this.box(a+1,t,z,3,1,3,B.PANEL);this.put(a+4,t+1,z+3,B.LAMP);this.put(a+4,t+1,z-1,B.CRATE);this.put(a+2,t+1,z+1,B.GOLD)}
     this.scatter(26,(x,z)=>{if(this.free(x,z,2,2)){const g=this.g[x+z*W]+1;this.put(x,g,z,B.STONE);if(R()<.6)this.put(x+1,this.g[x+1+z*W]+1,z,B.STONE);if(R()<.5)this.put(x,g+1,z,B.STONE)}});this.crates(24)}
 
+  /* ---------- cahaya lampu ---------- */
+  // menyebar dari balok bercahaya ke ruang kosong di sekitarnya, dipakai saat malam (hanya untuk gambar)
+  relight(){const L=this.lt||(this.lt=new Uint8Array(N)),q=this.lq||(this.lq=new Int32Array(N)),wb=this.b,A=W*D;L.fill(0);let a=0,b=0;this.ld=false;
+    const go=(i,v)=>{const x=i%W,z=(i/W|0)%D,y=i/A|0;if(x>0)put(i-1,v);if(x<W-1)put(i+1,v);if(z>0)put(i-W,v);if(z<D-1)put(i+W,v);if(y>0)put(i-A,v);if(y<H-1)put(i+A,v)},put=(i,v)=>{if(!L[i]&&see[wb[i]]){L[i]=v;q[b++]=i}};
+    for(let i=0;i<N;i++)if(GLOW[wb[i]])go(i,LMAX);while(a<b){const i=q[a++];if(L[i]>1)go(i,L[i]-1)}}
+  lit(x,y,z){return x<0||z<0||y<0||x>=W||z>=D||y>=H?0:this.lt[at(x,y,z)]}
+
   /* ---------- mesh ---------- */
   mesh(ci){
-    const cx=ci%(W/CH)*CH,cz=(ci/(W/CH)|0)*CH,P=[],NN=[],U=[],C=[],I=[],wp=[],wi=[];const g=(x,y,z)=>this.get(x,y,z);
+    if(!this.lt||this.ld)this.relight();const cx=ci%(W/CH)*CH,cz=(ci/(W/CH)|0)*CH,P=[],NN=[],U=[],C=[],T=[],I=[],wp=[],wi=[];const g=(x,y,z)=>this.get(x,y,z);
     for(let y=0;y<H;y++)for(let z=cz;z<cz+CH;z++)for(let x=cx;x<cx+CH;x++){
       const t=this.b[at(x,y,z)];if(!t)continue;
       if(t===B.WATER){if(g(x,y+1,z)===0){const o=wp.length/3,h=y+.86;wp.push(x,h,z,x,h,z+1,x+1,h,z+1,x+1,h,z);wi.push(o,o+1,o+2,o,o+2,o+3)}continue}
@@ -197,9 +205,10 @@ export class World{
         const tile=BLOCKS[t][f===2?0:f===3?2:1],u0=(tile%8)/8,v0=1-((tile>>3)+1)/8,b=P.length/3,ao=[];
         for(let k=0;k<4;k++){const c=F.c[k],s1=op(g(x+n[0]+F.a[k][0],y+n[1]+F.a[k][1],z+n[2]+F.a[k][2])),s2=op(g(x+n[0]+F.b[k][0],y+n[1]+F.b[k][1],z+n[2]+F.b[k][2])),s3=op(g(x+n[0]+F.a[k][0]+F.b[k][0],y+n[1]+F.a[k][1]+F.b[k][1],z+n[2]+F.a[k][2]+F.b[k][2]));
           const a=s1&&s2?0:3-s1-s2-s3;ao.push(a);P.push(x+c[0],y+c[1],z+c[2]);NN.push(...n);U.push(u0+(F.uv[k][0]*.94+.03)/8,v0+(F.uv[k][1]*.94+.03)/8);
-          let l=[.5,.68,.85,1][a];if(GLOW[t])l=GLOW[t];const sh=GLOW[t]?1:F.s*(.95+hash(x*7+y,z,3)*.08);C.push(l*sh,l*sh,l*sh)}
+          let l=[.5,.68,.85,1][a];if(GLOW[t])l=GLOW[t];const sh=GLOW[t]?1:F.s*(.95+hash(x*7+y,z,3)*.08);C.push(l*sh,l*sh,l*sh);
+          if(GLOW[t])T.push(255);else{const X=x+n[0],Y=y+n[1],Z=z+n[2],p=F.a[k],r=F.b[k],v=(this.lit(X,Y,Z)*2+this.lit(X+p[0],Y+p[1],Z+p[2])+this.lit(X+r[0],Y+r[1],Z+r[2]))/4/LMAX;T.push(v*v*215*l)}}
         if(ao[0]+ao[2]<ao[1]+ao[3])I.push(b+1,b+2,b+3,b+1,b+3,b);else I.push(b,b+1,b+2,b,b+2,b+3)}}
-    const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(new Float32Array(P),3));geo.setAttribute('normal',new BufferAttribute(new Int8Array(NN),3));geo.setAttribute('uv',new BufferAttribute(new Float32Array(U),2));geo.setAttribute('color',new BufferAttribute(new Float32Array(C),3));geo.setIndex(I);
+    const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(new Float32Array(P),3));geo.setAttribute('normal',new BufferAttribute(new Int8Array(NN),3));geo.setAttribute('uv',new BufferAttribute(new Float32Array(U),2));geo.setAttribute('color',new BufferAttribute(new Float32Array(C),3));geo.setAttribute('lt',new BufferAttribute(new Uint8Array(T),1,true));geo.setIndex(I);
     let wat=null;if(wp.length){wat=new BufferGeometry();wat.setAttribute('position',new BufferAttribute(new Float32Array(wp),3));wat.setIndex(wi)}
     return{geo,wat}}
 
