@@ -2,7 +2,7 @@
 // Pembagian tugas online: tiap perangkat menggerakkan pemainnya sendiri dan menghitung kerusakan yang diterimanya.
 // Pembuat ruangan juga menggerakkan bot dan monster, mencatat skor, dan jadi penentu urutan perubahan balok.
 import * as THREE from './lib/three.min.js';
-import {World,MAPS,B,BLOCKS,COLORS,W,D,H,SEA,at} from './world.js';
+import {World,MAPS,B,BLOCKS,COLORS,W,D,H,SEA,at,liq} from './world.js';
 import {atlas,hero,mob,gun,boxes,bodyMat,HEROES,MOBS,TEAMC} from './art.js';
 import {Net,MAXP} from './net.js';
 import {audio,sfx,talk} from './audio.js';
@@ -59,18 +59,21 @@ function build(def,seed){
   const sky=new THREE.Mesh(new THREE.SphereGeometry(300,24,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new THREE.Color(def.sky[0])},b:{value:new THREE.Color(def.sky[1])}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(-.02,.55,p.y)),1.);\n#include <colorspace_fragment>\n}'}));sky.renderOrder=-2;sc.add(sky);
   const dir=new THREE.Vector3(...def.sd).normalize(),sunM=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshBasicMaterial({color:0xfff6d8,fog:false,depthWrite:false}));sunM.position.copy(dir).multiplyScalar(250);sunM.lookAt(0,0,0);sunM.renderOrder=-1;sky.add(sunM);
   const sun=new THREE.DirectionalLight(def.sun,2.5);sun.castShadow=true;const S=sun.shadow;S.mapSize.set(lite||touch?1536:2048,lite||touch?1536:2048);Object.assign(S.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:140});S.bias=-.0006;S.normalBias=.03;sc.add(sun,sun.target,new THREE.HemisphereLight(def.hemi[0],def.hemi[1],1.75));
-  const wm=new THREE.MeshLambertMaterial({color:def.water,transparent:true,opacity:.72,side:THREE.DoubleSide}),sea=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:def.water}));sea.rotation.x=-Math.PI/2;sea.position.set(W/2,SEA+.8,D/2);
+  const wm=new THREE.MeshLambertMaterial({color:def.water,transparent:true,opacity:.72,side:THREE.DoubleSide}),sea=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new(def.lava?THREE.MeshBasicMaterial:THREE.MeshLambertMaterial)({color:def.water}));sea.rotation.x=-Math.PI/2;sea.position.set(W/2,SEA+.8,D/2);
   // laut luar dilubangi di area peta dengan empat bidang
-  sea.geometry=new THREE.PlaneGeometry(1,1);const seaG=new THREE.Group();for(const[x,z,a,b]of[[-150,D/2,300,600+D],[W+150,D/2,300,600+D],[W/2,-150,W,300],[W/2,D+150,W,300]]){const m=sea.clone();m.position.set(x,SEA+.86,z);m.scale.set(a,b,1);seaG.add(m)}sc.add(seaG);
-  const cl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82,fog:false}),60);let n=0;for(let i=0;i<20;i++){const x=rnd(-130,200),z=rnd(-130,200),y=rnd(44,58);for(let j=0;j<3;j++)cl.setMatrixAt(n++,M4.compose(V.set(x+rnd(-9,9),y+j*.5,z+rnd(-7,7)),Q.identity(),V2.set(rnd(9,20),2.4,rnd(7,14))))}sc.add(cl);cl.frustumCulled=false;
+  sea.geometry=new THREE.PlaneGeometry(1,1);const seaG=new THREE.Group();for(const[x,z,a,b]of[[-150,D/2,300,600+D],[W+150,D/2,300,600+D],[W/2,-150,W,300],[W/2,D+150,W,300]]){const m=sea.clone();m.position.set(x,def.stars?6:def.lava?SEA+.99:SEA+.86,z);m.scale.set(a,b,1);seaG.add(m)}sc.add(seaG);
+  const cl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:def.cloud??0xffffff,transparent:true,opacity:.82,fog:false}),60);cl.visible=def.cloud!==0;let n=0;for(let i=0;i<20;i++){const x=rnd(-130,200),z=rnd(-130,200),y=rnd(44,58);for(let j=0;j<3;j++)cl.setMatrixAt(n++,M4.compose(V.set(x+rnd(-9,9),y+j*.5,z+rnd(-7,7)),Q.identity(),V2.set(rnd(9,20),2.4,rnd(7,14))))}sc.add(cl);cl.frustumCulled=false;
+  // langit bulan: bintang dan planet biru
+  let st=null;if(def.stars){st=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,depthWrite:false}),340);for(let i=0;i<340;i++){const a=rnd(0,6.283),h=rnd(.02,1),q=Math.sqrt(1-h*h),s=Math.random()<.12?2:rnd(.5,1.2);st.setMatrixAt(i,M4.compose(V.set(Math.cos(a)*q*270,h*270,Math.sin(a)*q*270),Q.identity(),V2.set(s,s,s)))}st.renderOrder=-1;st.frustumCulled=false;sky.add(st);
+    const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.fillStyle='#2f7fe0';g.fillRect(0,0,64,32);for(let i=0;i<26;i++){g.fillStyle=i<15?'#4fb35a':'#f4fbff';g.fillRect(rnd(0,60)|0,(i<15?rnd(6,24):rnd(0,31))|0,rnd(4,11)|0,i<15?rnd(2,6)|0:1)}const t=new THREE.CanvasTexture(c);t.magFilter=tex.magFilter;t.colorSpace=THREE.SRGBColorSpace;const b=new THREE.Mesh(new THREE.SphereGeometry(30,24,14),new THREE.MeshBasicMaterial({map:t,fog:false,depthWrite:false}));b.position.set(-130,95,-170);b.rotation.z=.4;b.renderOrder=-1;sky.add(b);}
   const pm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),PN),tm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({fog:false}),TN);
   for(const m of[pm,tm]){m.frustumCulled=false;for(let i=0;i<m.count;i++){m.setMatrixAt(i,M4.makeScale(0,0,0));m.setColorAt(i,COL.set(0xffffff))}m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);sc.add(m)}part.forEach(p=>p.l=0);trac.forEach(p=>p.l=0);
   const crack=new THREE.Mesh(new THREE.BoxGeometry(1.012,1.012,1.012),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false}));crack.visible=false;
   const ghost=new THREE.Mesh(new THREE.BoxGeometry(1.01,1.01,1.01),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}));ghost.visible=false;sc.add(crack,ghost,cam);
-  return{w,sc,sky,sun,dir,cl,pm,tm,crack,ghost,wm,chunks:[]}}
+  return{w,sc,sky,sun,dir,cl,pm,tm,crack,ghost,wm,st,chunks:[]}}
 function chunk(X,i){const c=X.chunks[i]||(X.chunks[i]={}),r=X.w.mesh(i);if(c.m){c.m.geometry.dispose();c.m.geometry=r.geo}else{c.m=new THREE.Mesh(r.geo,mBlock);c.m.castShadow=c.m.receiveShadow=true;X.sc.add(c.m)}
   if(c.s){X.sc.remove(c.s);c.s.geometry.dispose();c.s=null}if(r.wat){r.wat.computeVertexNormals();c.s=new THREE.Mesh(r.wat,X.wm);c.s.receiveShadow=true;X.sc.add(c.s)}}
-function wipe(){if(!G)return;const X=G.X;for(const e of G.ents.values())dropMesh(e);for(const c of X.chunks)if(c){c.m?.geometry.dispose();c.s?.geometry.dispose()}X.sun.shadow.map?.dispose();for(const m of[X.pm,X.tm,X.cl]){m.dispose();m.geometry.dispose();m.material.dispose()}X.sc.remove(cam);G=null}
+function wipe(){if(!G)return;const X=G.X;for(const e of G.ents.values())dropMesh(e);for(const c of X.chunks)if(c){c.m?.geometry.dispose();c.s?.geometry.dispose()}X.sun.shadow.map?.dispose();for(const m of[X.pm,X.tm,X.cl,X.st]){if(!m)continue;m.dispose();m.geometry.dispose();m.material.dispose()}X.sc.remove(cam);G=null}
 const puff=(x,y,z,c,n=8,sp=3,sz=.13,up=2.5)=>{for(let i=0;i<n;i++){const p=part[pi=(pi+1)%PN];p.x=x+rnd(-.3,.3);p.y=y+rnd(-.3,.3);p.z=z+rnd(-.3,.3);p.vx=rnd(-sp,sp);p.vy=rnd(0,sp)+up*Math.random();p.vz=rnd(-sp,sp);p.s=sz*rnd(.6,1.4);p.l=p.m=rnd(.4,.9);p.r=rnd(0,6);p.c=c;p.n=1}};
 const trace=(a,b,c,t=.02)=>{const p=trac[ti=(ti+1)%TN];p.a=a;p.b=b;p.c=c;p.w=t;p.l=p.m=.09;p.n=1};
 function fxDraw(dt){const X=G.X,w=X.w;
@@ -157,7 +160,7 @@ function projStep(dt){for(let i=G.proj.length-1;i>=0;i--){const p=G.proj[i];p.l-
       p.m.position.set(p.x,p.y,p.z);p.m.rotation.x+=dt*7;p.m.rotation.y+=dt*5;if(!lite&&Math.random()<.5)puff(p.x,p.y,p.z,PB[p.kd]?.c||0xb9bdc9,1,.3,.1,.2)}
     if(p.l<=0&&G.proj[i]===p){p.m.parent?.remove(p.m);G.proj.splice(i,1)}}}
 function boom(p,by){const big=p.kd==='batu',r=big?2.4:3,w=G.X.w,L=[];const m={k:'x',id:p.id,p:[r2(p.x),r2(p.y),r2(p.z)],r};onBoom(m);send(m);
-  const R=Math.ceil(r),cx=Math.floor(p.x),cy=Math.floor(p.y),cz=Math.floor(p.z);for(let y=-R;y<=R;y++)for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++){const X=cx+x,Y=cy+y,Z=cz+z;if(X<1||Z<1||Y<1||X>=W-1||Z>=D-1||Y>=H)continue;const d=Math.hypot(X+.5-p.x,Y+.5-p.y,Z+.5-p.z),b=w.get(X,Y,Z);if(b&&b!==B.WATER&&b!==B.BED&&d<r-.3-(BLOCKS[b][3]>5?.7:0)-Math.random()*.6)L.push(at(X,Y,Z),0)}
+  const R=Math.ceil(r),cx=Math.floor(p.x),cy=Math.floor(p.y),cz=Math.floor(p.z);for(let y=-R;y<=R;y++)for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++){const X=cx+x,Y=cy+y,Z=cz+z;if(X<1||Z<1||Y<1||X>=W-1||Z>=D-1||Y>=H)continue;const d=Math.hypot(X+.5-p.x,Y+.5-p.y,Z+.5-p.z),b=w.get(X,Y,Z);if(b&&!liq(b)&&b!==B.BED&&d<r-.3-(BLOCKS[b][3]>5?.7:0)-Math.random()*.6)L.push(at(X,Y,Z),0)}
   const n=blocks(L);if(by===G.me&&by){by.blk=Math.min(64,by.blk+Math.min(6,n));hudW()}
   for(const q of G.ents.values()){if(!q.alive)continue;const dx=q.x-p.x,dy=q.y+q.h/2-p.y,dz=q.z-p.z,d=Math.max(0,Math.hypot(dx,dy,dz)-q.hw);if(d>r+1.4)continue;const f=1-d/(r+1.6),l=Math.hypot(dx,dz)||1;if(q===by){q.vy=Math.max(q.vy,9*f);q.vx+=dx/l*7*f;q.vz+=dz/l*7*f}else if(!by||foe(by,q))hurt(q,(big?55:WP[3].dmg)*f,by,false,[dx/l*3*f,0,dz/l*3*f])}}
 function onBoom(m){if(!Array.isArray(m.p))return;const i=G.proj.findIndex(p=>p.id===m.id);if(i>=0){G.proj[i].m.parent?.remove(G.proj[i].m);G.proj.splice(i,1)}const[x,y,z]=m.p.map(num);if(!m.r){puff(x,y,z,PB[m.c]?.c||0xe88bd8,8,2,.1,1);return}
@@ -251,7 +254,7 @@ function brain(e,dt){
       const tp=clamp(Math.atan2(dy+t.h*.5-e.h*.7,d),-.9,.9);e.pitch+=(tp-e.pitch)*Math.min(1,dt*5);
       if(e.type==='raja'){A.b=(A.b??4)-dt;if(A.see&&d>4&&A.b<=0){A.b=rnd(3,4.5);const T=clamp(d/13,.6,2.2);lob(e,'batu',[dx/T,(dy-e.h*.2)/T+7.5*T,dz/T])}}
       if(near&&e.cd<=0){e.cd=e.type==='slimo'?.9:1.4;e.atk=.4;e.shT=.4;hurt(t,M.dmg,e,false,[dx/d*2,0,dz/d*2]);sfx(e.type==='slimo'?'slime':'smash',hear(e.x,e.y,e.z))}
-      if(e.type==='slimo'){if(e.ground){A.h=(A.h||0)-dt;if(A.h<=0&&(mx||mz)){A.h=rnd(.12,.4);e.vy=7.7;sfx('slime',hear(e.x,e.y,e.z)*.5)}else{mx=mz=0}}else sp*=1.5}
+      if(e.type==='slimo'){if(e.ground){A.h=(A.h||0)-dt;if(A.h<=0&&(mx||mz)){A.h=rnd(.12,.4);e.vy=7.7*Math.sqrt(G.X.w.map.grav||1);sfx('slime',hear(e.x,e.y,e.z)*.5)}else{mx=mz=0}}else sp*=1.5}
       e.yaw=turn(e.yaw,Math.atan2(-(mx||dx),-(mz||dz)),dt*7);A.ms=sp;
       A.sk=(A.sk||0)+dt;if(A.sk>1.3){A.sk=0;const p=left(e,t,d),o=A.pd??1e9;A.pd=p;if(p>o-1&&!near&&!(e.type==='jamur'&&A.see&&d<15)){const l=Math.hypot(mx,mz);smash(e,l?mx/l:dx/d,l?mz/l:dz/d,t)}}}
     else{const err=f.err*(1+Math.min(1,Math.hypot(t.vx,t.vz)/8));A.nz=(A.nz||0)-dt;if(A.nz<=0){A.nz=rnd(.25,.6);A.ex=rnd(-err,err);A.ey=rnd(-err,err)*.7}
@@ -272,10 +275,13 @@ function smash(e,dx,dz,t){const w=G.X.w,big=e.hw>.5,n=big?1:0,L=[],cx=Math.floor
 
 /* ---------- gerak ---------- */
 function walk(e,wx,wz,jump,dt){
-  const k=Math.min(1,dt*(e.ground?13:4.5)),w=G.X.w;if(e.water){wx*=.62;wz*=.62}e.vx+=(wx-e.vx)*k;e.vz+=(wz-e.vz)*k;e.vy-=(e.water?9:GRAV)*dt;if(e.water){e.vy=Math.max(e.vy,-2.5);if(jump||wx||wz)e.vy=Math.min(3.6,e.vy+(jump?34:15)*dt)}
+  const k=Math.min(1,dt*(e.ground?13:4.5)),w=G.X.w;if(e.water){wx*=.62;wz*=.62}e.vx+=(wx-e.vx)*k;e.vz+=(wz-e.vz)*k;const gs=Math.sqrt(w.map.grav||1);e.vy-=(e.water?9:GRAV*(w.map.grav||1))*dt;if(e.water){e.vy=Math.max(e.vy,-2.5);if(jump||wx||wz)e.vy=Math.min(3.6,e.vy+(jump?34:15)*dt)}
   if(jump&&e.ground&&!e.water){e.vy=JUMP;if(e===G.me)sfx('jump')}
   const g=e.ground,ox=e.vx,oz=e.vz,side=w.move(e,dt);
-  if(side&&(g||e.water)&&(wx||wz)&&e.vy<=.01+(e.water?4:0)){const l=Math.hypot(wx,wz),ax=e.x+wx/l*.45,az=e.z+wz/l*.45;if(!w.hits(ax,e.y+1.05,az,e.hw,e.h-.05)&&!w.hits(e.x,e.y+1.05,e.z,e.hw,e.h-.05))e.vy=e.water?6.5:7.55}
+  if(side&&(g||e.water)&&(wx||wz)&&e.vy<=.01+(e.water?4:0)){const l=Math.hypot(wx,wz),ax=e.x+wx/l*.45,az=e.z+wz/l*.45;if(!w.hits(ax,e.y+1.05,az,e.hw,e.h-.05)&&!w.hits(e.x,e.y+1.05,e.z,e.hw,e.h-.05))e.vy=e.water?6.5:7.55*gs}
+  // balok pelontar dan lava (monster kebal dan terlalu berat untuk dilontarkan)
+  if(e.kind!=='mob'&&!G.over){if(e.ground&&w.get(Math.floor(e.x),Math.floor(e.y-.3),Math.floor(e.z))===B.PAD){e.vy=17*(w.map.grav?gs*1.4:1);e.ground=false;sfx('jump',e===G.me?1:hear(e.x,e.y,e.z)*.6);puff(e.x,e.y+.2,e.z,0xff5ad0,8,2.5)}
+    if(e.hot&&G.t>(e.hotT||0)){e.hotT=G.t+.6;e.vy=10;puff(e.x,e.y+.3,e.z,0xff9a2e,12,3);hurt(e,12,null);if(e===G.me&&G.t>(G.lvT||0)){G.lvT=G.t+6;flash('Awas, lava panas!')}}}
   if(e.y<-8){e.y=H-4;e.vy=0}e.x=clamp(e.x,1.2,W-1.2);e.z=clamp(e.z,1.2,D-1.2)}
 
 /* ---------- sudut pandang ---------- */
@@ -334,7 +340,7 @@ function draw(dt){
   if(X.crack.visible&&(X.crack.t-=dt)<=0)X.crack.visible=false;
   for(const e of G.ents.values())pose(e,dt);bubbles(dt);
   for(const p of G.picks){p.m.position.y=p.y+.55+Math.sin(G.t*2.4+p.i)*.1;p.m.rotation.y=G.t*1.6+p.i}
-  X.cl.position.x=(G.t*.9)%60-20;
+  X.cl.position.x=(G.t*.9)%60-20;if(w.map.lava&&(G.em=(G.em||0)-dt)<=0){G.em=.13;puff(W/2+rnd(-4,4),18.4,D/2+rnd(-4,4),[0xffc23a,0xff7a1e,0x4a3c44][fr%3],2,2.5,.3,9);if(me)puff(me.x+rnd(-14,14),me.y+rnd(1,7),me.z+rnd(-14,14),0xff9a3a,1,.6,.07,1)}
   if(!me){const a=performance.now()*.00005+1;cam.position.set(W/2+Math.sin(a)*32,24,D/2+Math.cos(a)*32);cam.lookAt(W/2,7,D/2);cam.fov=60}
   else if(!me.alive){const k=G.ents.get(G.dk),a=k?Math.atan2(me.x-k.x,me.z-k.z):G.t*.3;const o={x:me.x,y:me.y+1.4,z:me.z},d=[Math.sin(a)*.8,.45,Math.cos(a)*.8],h=w.ray(o.x,o.y,o.z,...d,5),r=(h?Math.max(.3,h.t-.4):4.4);cam.position.set(o.x+d[0]*r,o.y+d[1]*r,o.z+d[2]*r);if(k&&k.alive)cam.lookAt(k.x,k.y+1,k.z);else cam.lookAt(o.x,o.y-.6,o.z);cam.fov=70;VM.visible=false}
   else{const v=Math.hypot(me.vx,me.vz);G.bob=(G.bob||0)+(me.ground?v*dt*1.75:0);const b=Math.min(1,v/5)*(me.zoom?.2:1);G.shake=Math.max(0,(G.shake||0)-dt*1.4);const q=G.shake*.12;G.cy=G.cy===undefined||Math.abs(me.y-G.cy)>1.5?me.y:G.cy+(me.y-G.cy)*Math.min(1,dt*24);
@@ -352,7 +358,7 @@ function perf(dt){pfT+=dt;pfN++;if(pfT<2.5)return;const f=pfN/pfT;pfT=pfN=0;if(d
 
 /* ---------- peta ---------- */
 const mapC=document.createElement('canvas');mapC.width=W;mapC.height=D;let big=false,mpT=0,mrT=0;
-function mapBake(){const w=G.X.w,g=mapC.getContext('2d'),im=g.createImageData(W,D);for(let z=0;z<D;z++)for(let x=0;x<W;x++){let y=H-1;while(y>0&&!w.b[at(x,y,z)])y--;const c=COLORS[w.b[at(x,y,z)]]||0x444444,k=w.b[at(x,y,z)]===B.WATER?1:.62+Math.min(18,y)*.032,i=(z*W+x)*4;im.data[i]=(c>>16&255)*k;im.data[i+1]=(c>>8&255)*k;im.data[i+2]=(c&255)*k;im.data[i+3]=255}g.putImageData(im,0,0);G.mapD=false}
+function mapBake(){const w=G.X.w,g=mapC.getContext('2d'),im=g.createImageData(W,D);for(let z=0;z<D;z++)for(let x=0;x<W;x++){let y=H-1;while(y>0&&!w.b[at(x,y,z)])y--;const c=COLORS[w.b[at(x,y,z)]]||0x444444,k=w.b[at(x,y,z)]===B.WATER||w.b[at(x,y,z)]===B.LAVA?1:.62+Math.min(18,y)*.032,i=(z*W+x)*4;im.data[i]=(c>>16&255)*k;im.data[i+1]=(c>>8&255)*k;im.data[i+2]=(c&255)*k;im.data[i+3]=255}g.putImageData(im,0,0);G.mapD=false}
 function mapDraw(cv2,span){ // span = berapa balok yang terlihat
   const me=G.me,S=cv2.width,g=cv2.getContext('2d'),k=S/span,cx=span>=W?W/2:clamp(me.x,span/2,W-span/2),cz=span>=D?D/2:clamp(me.z,span/2,D-span/2),X=x=>(x-cx)*k+S/2,Z=z=>(z-cz)*k+S/2,u=S/(span>=W?46:26);
   g.imageSmoothingEnabled=false;g.fillStyle='#16233f';g.fillRect(0,0,S,S);g.drawImage(mapC,X(0),Z(0),W*k,D*k);
@@ -420,7 +426,7 @@ const cbs={
     switch(m.k){
       case's':onState(m);break;case'f':onFire(m);break;case'g':onProj(m,false);break;case'x':onBoom(m);break;case'pk':onPick(m);break;case'h':onHurt(m);break;
       case'die':onDie(m);break;case'sp':onSpawn(m);break;
-      case'b':{if(!Array.isArray(m.c))break;if(NET.isHost){const out=[];for(let i=0;i<m.c.length&&i<800;i+=2){const c=m.c[i]|0,t=m.c[i+1]|0;if(t&&G.X.w.b[c]&&G.X.w.b[c]!==B.WATER){out.push(c,G.X.w.b[c]);continue}edit(c,t);out.push(c,G.X.w.b[c]??0)}send({k:'b',c:out})}else for(let i=0;i<m.c.length;i+=2)edit(m.c[i]|0,m.c[i+1]|0);break}
+      case'b':{if(!Array.isArray(m.c))break;if(NET.isHost){const out=[];for(let i=0;i<m.c.length&&i<800;i+=2){const c=m.c[i]|0,t=m.c[i+1]|0;if(t&&G.X.w.b[c]&&!liq(G.X.w.b[c])){out.push(c,G.X.w.b[c]);continue}edit(c,t);out.push(c,G.X.w.b[c]??0)}send({k:'b',c:out})}else for(let i=0;i<m.c.length;i+=2)edit(m.c[i]|0,m.c[i+1]|0);break}
       default:if(NET.isHost)break;
         if(m.k==='sc')onScore(m);else if(m.k==='add')onAdd(m.e);else if(m.k==='rem')removeEnt(m.id);else if(m.k==='fl')onAnn(m);else if(m.k==='say')onSay(m);else if(m.k==='end')onEnd(m);else if(m.k==='ok'&&G.me&&!G.me.alive&&m.id===G.me.id)spawn(G.me)}},
   left(id,p){if(!NET)return;if(!NET.isHost){leaveNet();demo();state='menu';online('Sambungan ke pembuat ruangan terputus.');return}

@@ -33,6 +33,14 @@ function tiles(){
   each(24,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6.6?[0x9a6a2c,1]:[d<3?0xfffbe0:0xffdf7a,1]});
   each(25,(x,y)=>[x===0||y===0?0xfff2a0:x===15||y===15?0xc98a1a:(x+y)%7<2?0xffe778:0xffcb35,1]);
   each(26,(x,y)=>[0xf3ecdd,n(.96,1.02)]);each(27,(x,y)=>[y%4===3?0x5f2f28:0x9a5142,((x+(y>>2)*3)%6===0?.82:1)*n(.95,1.04)]);
+  // lokasi baru: lava, tanah bulan, logam, panel surya, pelontar, basal, magma, kain hitam, abu, neon
+  each(30,(x,y)=>{const v=Math.abs((x*3+y*5)%16-8)+Math.abs((y*3-x+32)%16-8);return[v<5?0xffe45c:v<9?0xffa62b:0xff6a1a,n(.95,1.03)]});blob(30,0,6,[0xd9430f,0xffc23a]);
+  each(31,()=>[0xbfc2cc,n(.95,1.04)]);blob(31,0,7,[0xa6a9b5,0xd2d5de]);for(const[a,b,r]of[[4,5,2.2],[11,11,2.8],[12,3,1.4]])for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=Math.hypot(x-a,y-b);if(d<r)set(31,x,y,0x9b9eac,n(.96,1.03));else if(d<r+1)set(31,x,y,x-a+y-b>0?0xdfe2ea:0xa9acb8)}
+  each(32,(x,y)=>x===0||y===0?[0xffffff,1]:x===15||y===15?[0xa9b2c0,1]:(x===2||x===13)&&(y===2||y===13)?[0x98a2b2,1]:[0xe2e7ee,n(.98,1.02)]);
+  each(33,(x,y)=>x%8===0||y%8===0?[0xaebfe0,.9]:[0x2b4f9e,(x+y)%8<2?1.35:n(.94,1.05)]);
+  each(34,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6.6?[0x4b2a6b,1]:d>5.6?[0xffffff,1]:Math.abs(x-7.5)<1.2||(y<9&&Math.abs(x-7.5)<7.6-Math.abs(y-2)*1.1&&y>2&&Math.abs(x-7.5)<y-1.5)?[0xffffff,1]:[0xff5ad0,n(.96,1.04)]});each(37,(x,y)=>y<4?[0xff5ad0,1]:[(x>>2)%2?0x4b2a6b:0x653a8f,n(.95,1.04)]);
+  each(35,(x,y)=>[0x4d4853,(x%5===0?.75:x%5===2?1.12:1)*n(.94,1.05)]);each(36,()=>[0x3a3138,n(.9,1.08)]);for(let i=0;i<5;i++){let x=Math.floor(R()*16),y=Math.floor(R()*16);for(let k=0;k<9;k++){set(36,(x+16)%16,(y+16)%16,pick([0xff8a2a,0xffc04a,0xff5a1a]));if(R()<.5)x+=R()<.5?1:-1;else y++}}
+  each(38,(x,y)=>[0x2a2c36,((x>>1)+(y>>1))%2?1.08:.94]);each(39,()=>[0x766b70,n(.93,1.05)]);blob(39,0,11,[0x655b61,0x8a7e82]);each(40,(x,y)=>x<2||y<2||x>13||y>13?[0x2c4a66,1]:[0x6ff4ff,n(.97,1.03)]);
   return px}
 export function atlas(){
   let a=tiles(),s=128;const cv=[];
