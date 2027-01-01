@@ -10,7 +10,7 @@ Koleksi game HTML5 buat dimainin di HP. Tiap game ada di foldernya sendiri dan b
 | Jaga Benteng — tower defense, 4 dunia, 9 peta, 4 menara, 20 gelombang | `jaga-benteng/` |
 | Istana Pasir — duel istana 2 pemain real-time, online pakai kode ruangan 4 angka atau lawan komputer | `istana-pasir/` |
 | RACE AGAIN — balap kart 3D, 8 pembalap, 3 trek, drift turbo berantai, item, mode piala, main online sampai 4 orang | `race-again/` |
-| Perang Balok — tembak-tembakan dunia balok 3D, 3 mode, 3 dunia, balok bisa dihancurkan dan dipasang, main online sampai 6 orang | `perang-balok/` |
+| Perang Balok — tembak-tembakan dunia balok 3D, 5 mode (termasuk misi dan bangun markas), 6 dunia, balok bisa dihancurkan dan dipasang, main online sampai 6 orang | `perang-balok/` |
 
 Main online: aktifkan GitHub Pages (Settings → Pages → branch `main`, folder `/root`).
 
