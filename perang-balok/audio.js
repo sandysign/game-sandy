@@ -36,6 +36,7 @@ const S={
   logam:v=>{const f=520+Math.random()*60;tone(v*.09,'triangle',f,f*.97,.13);tone(v*.05,'sine',f*2.76,f*2.7,.09);nz(v*.08,'bandpass',1900,1200,.03)},
   air:v=>{nz(v*.2,'bandpass',800,1900,.13);tone(v*.06,'sine',420,800,.08,.04)},
   cebur:v=>{nz(v*.45,'bandpass',600,1800,.3);tone(v*.14,'sine',300,720,.14,.06)},
+  senggol:v=>{tone(v*.32,'sine',150,62,.1);nz(v*.16,'lowpass',700,220,.08)},
   berat:v=>{tone(v*.6,'sine',82,30,.24);nz(v*.3,'lowpass',420,80,.2)},
   selongsong:v=>{const f=3300+Math.random()*900;tone(v*.035,'triangle',f,f*.96,.05);tone(v*.022,'triangle',f*1.2,f*1.15,.05,.09)},
   guntur:v=>{nz(v*.5,'lowpass',420,45,2.4);tone(v*.25,'sine',60,26,1.5);nz(v*.25,'lowpass',260,50,1.6,.5)},

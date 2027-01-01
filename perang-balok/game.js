@@ -320,14 +320,39 @@ function smash(e,dx,dz,t){const w=G.X.w,big=e.hw>.5,n=big?1:0,L=[],cx=Math.floor
 
 /* ---------- gerak ---------- */
 function walk(e,wx,wz,jump,dt){
-  const k=Math.min(1,dt*(e.stg>G.t?2.5:e.ground?13:4.5)),w=G.X.w;if(e.water){wx*=.62;wz*=.62}e.vx+=(wx-e.vx)*k;e.vz+=(wz-e.vz)*k;const gs=Math.sqrt(w.map.grav||1);e.vy-=(e.water?9:GRAV*(w.map.grav||1))*dt;if(e.water){e.vy=Math.max(e.vy,-2.5);if(jump||wx||wz)e.vy=Math.min(3.6,e.vy+(jump?34:15)*dt)}
+  e.wx=wx;e.wz=wz;  const k=Math.min(1,dt*(e.stg>G.t?2.5:e.ground?13:4.5)),w=G.X.w;if(e.water){wx*=.62;wz*=.62}e.vx+=(wx-e.vx)*k;e.vz+=(wz-e.vz)*k;const gs=Math.sqrt(w.map.grav||1);e.vy-=(e.water?9:GRAV*(w.map.grav||1))*dt;if(e.water){e.vy=Math.max(e.vy,-2.5);if(jump||wx||wz)e.vy=Math.min(3.6,e.vy+(jump?34:15)*dt)}
   if(jump&&e.ground&&!e.water){e.vy=JUMP;if(e===G.me)sfx('jump')}
   const g=e.ground,ox=e.vx,oz=e.vz,side=w.move(e,dt);
   if(side&&(g||e.water)&&(wx||wz)&&e.vy<=.01+(e.water?4:0)){const l=Math.hypot(wx,wz),ax=e.x+wx/l*.45,az=e.z+wz/l*.45;if(!w.hits(ax,e.y+1.05,az,e.hw,e.h-.05)&&!w.hits(e.x,e.y+1.05,e.z,e.hw,e.h-.05))e.vy=e.water?6.5:7.55*gs}
   // balok pelontar dan lava (monster kebal dan terlalu berat untuk dilontarkan)
   if(e.kind!=='mob'&&!G.over){if(e.ground&&w.get(Math.floor(e.x),Math.floor(e.y-.3),Math.floor(e.z))===B.PAD){e.vy=17*(w.map.grav?gs*1.4:1);e.ground=false;sfx('jump',e===G.me?1:hear(e.x,e.y,e.z)*.6,pan(e.x,e.y,e.z));puff(e.x,e.y+.2,e.z,0xff5ad0,8,2.5)}
-    if(e.hot&&G.t>(e.hotT||0)){e.hotT=G.t+.6;e.vy=10;puff(e.x,e.y+.3,e.z,0xff9a2e,12,3);hurt(e,12,null);if(e===G.me&&G.t>(G.lvT||0)){G.lvT=G.t+6;flash('Awas, lava panas!')}}}
+    if(e.hot&&G.t>(e.hotT||0)){e.hotT=G.t+.6;e.vy=10;puff(e.x,e.y+.3,e.z,0xff9a2e,12,3);{const q=e.dor&&G.t-e.dorT<3?G.ents.get(e.dor):null;hurt(e,12,q&&foe(q,e)?q:null)}if(e===G.me&&G.t>(G.lvT||0)){G.lvT=G.t+6;flash('Awas, lava panas!')}}}
   if(e.y<-8){e.y=H-4;e.vy=0}e.x=clamp(e.x,1.2,W-1.2);e.z=clamp(e.z,1.2,D-1.2)}
+
+/* ---------- kontak fisik ---------- */
+// Semua badan padat: tidak bisa ditembus, saling mendorong sesuai berat, dan bisa diinjak kepalanya.
+// Online: tiap perangkat menghitung tabrakan yang sama dari arah jalan (wx, wz) kedua pihak. Badan milik perangkat lain digeser sementara
+// (ox, oz) supaya dorongan langsung terlihat, lalu dicocokkan lagi dengan kiriman aslinya di maya().
+const BERAT={slimo:.7,jamur:.9,golem:4,raja:14},berat=e=>BERAT[e.type]||1;
+function geser(e,dx,dz){const w=G.X.w;let ok=true;if(dx){if(w.hits(e.x+dx,e.y+.02,e.z,e.hw,e.h-.04))ok=false;else e.x+=dx}if(dz){if(w.hits(e.x,e.y+.02,e.z+dz,e.hw,e.h-.04))ok=false;else e.z+=dz}return ok}
+function maya(e,dt,px,pz){const nx=e.vx,nz=e.vz,on=G.t-(e.kT??-9)<.12;
+  if(on){const k=Math.min(1,dt*13);e.vx=px+((e.wx||0)-px)*k;e.vz=pz+((e.wz||0)-pz)*k;e.ox=(e.ox||0)+(e.vx-nx)*dt;e.oz=(e.oz||0)+(e.vz-nz)*dt}
+  if(e.ox||e.oz){const q=Math.exp(-dt*(on?.5:4)),l=Math.hypot(e.ox,e.oz),c=l>1.6?1.6/l:1;e.ox*=q*c;e.oz*=q*c;if(l<.004)e.ox=e.oz=0;const ox=e.ox,oz=e.oz;if(!geser(e,ox,oz)){e.ox*=.8;e.oz*=.8}}}
+const dorong=(e,x,z)=>{const a=e.x,b=e.z;geser(e,x,z);if(!e.mine){e.ox=(e.ox||0)+e.x-a;e.oz=(e.oz||0)+e.z-b}};
+function kontak(dt){
+  const L=[];for(const e of G.ents.values())if(e.alive)L.push(e);
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!a.mine&&!b.mine)continue;
+    const r=a.hw+b.hw+.06;let dx=a.x-b.x,dz=a.z-b.z;if(Math.abs(dx)>r||Math.abs(dz)>r)continue;const ya=a.y+a.h,yb=b.y+b.h;if(ya<b.y-.05||yb<a.y-.05)continue;
+    let d=Math.hypot(dx,dz);if(d>=r)continue;if(d<.01){dx=a.id<b.id?1:-1;dz=0;d=1}else{dx/=d;dz/=d}const p=d===1&&dz===0&&a.x===b.x?r:r-d;
+    // injak kepala: yang di atas berdiri dan ikut terbawa (monster tergelincir)
+    const up=a.y>b.y?a:b,lo=up===a?b:a,top=lo.y+lo.h;if(up.y>top-.5){if(!up.mine)continue;if(up.kind==='mob'){const s=up===a?1:-1;up.vx+=dx*s*14*dt;up.vz+=dz*s*14*dt;continue}
+      if(up.vy<=Math.max(0,lo.mine?lo.vy:0)+.01&&!G.X.w.hits(up.x,top+.002,up.z,up.hw,up.h)){if(up.vy<-6&&up===G.me)sfx('senggol',.8);up.y=top+.001;up.vy=Math.max(0,lo.mine&&!lo.ground?lo.vy:0);up.ground=true;geser(up,lo.vx*dt,lo.vz*dt)}continue}
+    const ma=berat(a),mb=berat(b),w=G.X.w,stuck=(e,x,z)=>w.hits(e.x+x*.07,e.y+.02,e.z+z*.07,e.hw,e.h-.04);
+    let sa=mb/(ma+mb),sb=1-sa;if(stuck(a,dx,dz)){sb=1;sa=0}else if(stuck(b,-dx,-dz)){sa=1;sb=0}
+    const vn=(a.vx-b.vx)*dx+(a.vz-b.vz)*dz;
+    if(vn<0){if(vn<-3.5&&G.t>(a.sgT||0)){a.sgT=b.sgT=G.t+.5;const m=a===G.me||b===G.me;sfx('senggol',m?.9:hear(a.x,a.y,a.z)*.6,m?0:pan(a.x,a.y,a.z))}
+      a.vx-=vn*sa*dx;a.vz-=vn*sa*dz;b.vx+=vn*sb*dx;b.vz+=vn*sb*dz;a.dor=b.id;b.dor=a.id;a.dorT=b.dorT=G.t}
+    const g=Math.max(0,p-.01)*.5;a.kT=b.kT=G.t;if(sa)dorong(a,dx*g*sa,dz*g*sa);if(sb)dorong(b,-dx*g*sb,-dz*g*sb)}}
 
 /* ---------- sudut pandang ---------- */
 const POV=[{n:'Dari mata'},{n:'Dari belakang',b:3.3,r:.8,u:.3},{n:'Dari jauh',b:6.6,r:.9,u:1.5}];
@@ -366,12 +391,11 @@ const DT=1/60;let acc=0;
 function step(dt){
   G.t+=dt;G.ct+=dt;G.fb=1;const T=now()-130;
   for(const e of G.ents.values()){e.cd-=dt;if(e.rl>0&&(e.rl-=dt)<=0){const w=WP[e.w],n=e.res?Math.min(w.mag-e.mag[e.w],e.res[e.w]):w.mag-e.mag[e.w];e.mag[e.w]+=n;if(e.res)e.res[e.w]-=n;if(e===G.me)hudW()}if(e.shT>-3)e.shT-=dt;if(e.atk>0)e.atk-=dt;if(e.flash>0)e.flash-=dt;
-    if(!e.mine){lerpNet(e,T);continue}if(e===G.me){player(e,dt);continue}if(e.alive&&!G.over)brain(e,dt);if(e.kind==='bot'){e.quiet+=dt;if(e.quiet>6)e.hp=Math.min(e.mhp,e.hp+6*dt)}}
-  // monster saling dorong supaya tidak menumpuk
-  if(isHost()){const L=[...G.ents.values()].filter(e=>e.alive&&e.mine&&e!==G.me);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,r=a.hw+b.hw,d=Math.hypot(dx,dz);if(d<r&&Math.abs(a.y-b.y)<1.5){const p=(r-d)*3,ux=d?dx/d:1,uz=d?dz/d:0;a.vx-=ux*p;a.vz-=uz*p;b.vx+=ux*p;b.vz+=uz*p}}hostTick(dt)}
+    if(!e.mine){const px=e.vx,pz=e.vz;lerpNet(e,T);if(e.alive)maya(e,dt,px,pz);continue}if(e===G.me){player(e,dt);continue}if(e.alive&&!G.over)brain(e,dt);if(e.kind==='bot'){e.quiet+=dt;if(e.quiet>6)e.hp=Math.min(e.mhp,e.hp+6*dt)}}
+  kontak(dt);if(isHost())hostTick(dt);
   projStep(dt);for(const p of G.picks){if(p.off>0&&(p.off-=dt)<=0){p.off=0;p.m.visible=true}while(p.y>1&&!G.X.w.solid(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)))p.y-=1}
-  if(G.net&&(G.sT-=dt)<=0){G.sT=.062;const d=[];for(const e of G.ents.values())if(e.mine&&e.alive)d.push([e.id,r2(e.x),r2(e.y),r2(e.z),r2(e.yaw),r2(e.pitch),e.w,Math.ceil(e.hp),e.atk>0?1:0]);if(d.length)send({k:'s',t:Math.round(now()),d})}}
-function onState(m){if(!Array.isArray(m.d))return;const t=num(m.t);for(const a of m.d){const e=G.ents.get(a[0]);if(!e||e.mine||t<(e.spT||0))continue;const L=e.snap;if(L.length&&L[L.length-1].t>=t)continue;L.push({t,x:num(a[1]),y:num(a[2]),z:num(a[3]),yaw:num(a[4]),p:num(a[5])});if(L.length>12)L.shift();if(WP[a[6]]&&e.w!==a[6]){e.w=a[6];hold(e)}e.hp=num(a[7]);if(a[8]&&!(e.atk>0))e.atk=.4}}
+  if(G.net&&(G.sT-=dt)<=0){G.sT=.062;const d=[];for(const e of G.ents.values())if(e.mine&&e.alive)d.push([e.id,r2(e.x),r2(e.y),r2(e.z),r2(e.yaw),r2(e.pitch),e.w,Math.ceil(e.hp),e.atk>0?1:0,Math.round((e.wx||0)*10)/10,Math.round((e.wz||0)*10)/10]);if(d.length)send({k:'s',t:Math.round(now()),d})}}
+function onState(m){if(!Array.isArray(m.d))return;const t=num(m.t);for(const a of m.d){const e=G.ents.get(a[0]);if(!e||e.mine||t<(e.spT||0))continue;const L=e.snap;if(L.length&&L[L.length-1].t>=t)continue;L.push({t,x:num(a[1]),y:num(a[2]),z:num(a[3]),yaw:num(a[4]),p:num(a[5])});if(L.length>12)L.shift();if(WP[a[6]]&&e.w!==a[6]){e.w=a[6];hold(e)}e.hp=num(a[7]);e.wx=clamp(num(a[9]),-9,9);e.wz=clamp(num(a[10]),-9,9);if(a[8]&&!(e.atk>0))e.atk=.4}}
 function lerpNet(e,T){const L=e.snap;if(!L.length)return;while(L.length>2&&L[1].t<=T)L.shift();const a=L[0],b=L[1]||a,k=b.t>a.t?clamp((T-a.t)/(b.t-a.t),0,1.25):1;const s=(b.t-a.t)/1000||1;e.vx=(b.x-a.x)/s;e.vz=(b.z-a.z)/s;e.x=a.x+(b.x-a.x)*k;e.y=a.y+(b.y-a.y)*k;e.z=a.z+(b.z-a.z)*k;e.yaw=turn(a.yaw,b.yaw,9)*k+a.yaw*(1-k);if(Math.abs(b.yaw-a.yaw)>3)e.yaw=b.yaw;e.pitch=a.p+(b.p-a.p)*k}
 
 /* ---------- gambar tiap bingkai ---------- */
