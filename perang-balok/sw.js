@@ -1,6 +1,6 @@
 // Network-first: kalau online selalu ambil versi terbaru, kalau offline pakai cache.
-const CACHE='perangbalok-v7';
-const FILES=['./','index.html','manifest.json','../limit.js','icon-192.png','icon-512.png','icon-180.png','game.js','world.js','art.js','audio.js','talk.js','suasana.js','net.js','lib/three.min.js','music/menu.mp3','music/tempur.mp3','music/suara.mp3','fonts/lilita.woff2','fonts/nunito-600.woff2','fonts/nunito-800.woff2'];
+const CACHE='perangbalok-v8';
+const FILES=['./','index.html','manifest.json','../limit.js','icon-192.png','icon-512.png','icon-180.png','game.js','world.js','art.js','audio.js','talk.js','suasana.js','toko.js','misi.js','net.js','lib/three.min.js','music/menu.mp3','music/tempur.mp3','music/suara.mp3','fonts/lilita.woff2','fonts/nunito-600.woff2','fonts/nunito-800.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('perangbalok-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

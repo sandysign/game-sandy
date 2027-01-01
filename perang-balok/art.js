@@ -1,6 +1,8 @@
 // Semua gambar dibuat lewat kode: tekstur piksel, jagoan, monster, dan senjata. Tidak ada aset dari game lain.
 import {CanvasTexture,SRGBColorSpace,NearestFilter,NearestMipmapLinearFilter,BufferGeometry,Float32BufferAttribute,Mesh,Group,MeshLambertMaterial,Color} from './lib/three.min.js';
 import {rng} from './world.js';
+import {cari,pisah} from './toko.js';
+import {BOS,INTI} from './misi.js';
 
 /* ---------- tekstur balok 16x16 ---------- */
 const T=16,hex=c=>[c>>16&255,c>>8&255,c&255];
@@ -86,17 +88,20 @@ function rig(key,def){ // def: {part:[boxes, pivotY, x]}
   for(const k in def){const[b,y,x=0,z=0]=def[k],m=new Mesh(c[k]||(c[k]=boxes(b)),bodyMat());m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=false;g.add(m);g.parts[k]=m}
   return g}
 export const TEAMC=[0xe0483e,0x3b7bdf];
-export function hero(id,team=-1){
+const kc={};export const kotak=(k,l)=>new Mesh(kc[k]||(kc[k]=boxes(l,.05)),bodyMat());
+export const inti=m=>{const g=new Group();g.parts={};const q=kotak('inti'+m,INTI[m]||INTI.desa);q.castShadow=q.receiveShadow=true;g.add(q);return g};
+export function hero(id,team=-1,kos=''){
   const s=HEROES.find(x=>x.id===id)||HEROES[0],band=team>=0?[[0,.17,0,.235,.12,.255,TEAMC[team]]]:[];
   const arm=[[0,-.24,0,.2,.52,.22,s.a[0]],[0,-.55,0,.2,.14,.22,s.a[1]],...band.map(([,,,w,h,d,c])=>[0,-.12,0,w,h,d,c])],leg=[[0,-.28,0,.23,.56,.25,s.l[0]],[0,-.63,-.02,.24,.14,.29,s.l[1]]];
   const body=[...s.b];if(team>=0)body.push([0,.27,0,.56,.08,.36,TEAMC[team]]);
   const g=rig(s.id+team,{body:[body,1.02],head:[s.h,1.34],armL:[arm,1.3,-.36],armR:[arm,1.3,.36],legL:[leg,.7,-.13],legR:[leg,.7,.13]});
-  g.hand=new Group();g.hand.position.set(0,-.55,-.1);g.hand.rotation.x=-Math.PI/2;g.parts.armR.add(g.hand);return g}
-export function mob(type){
+  g.hand=new Group();g.hand.position.set(0,-.55,-.1);g.hand.rotation.x=-Math.PI/2;g.parts.armR.add(g.hand);
+  const q=pisah(kos);for(const[j,p]of[['topi','head'],['punggung','body']]){const t=cari(j,q[j]);if(t){const m=kotak(j+t.id,t.k);m.castShadow=true;g.parts[p].add(m)}}return g}
+export function mob(type,v){
   if(type==='slimo')return rig(type,{body:[[[0,.4,0,.8,.76,.8,0x6fd14e],[0,.42,0,.84,.5,.7,0x86ea64],[-.19,.5,-.41,.17,.2,.03,0xffffff],[.19,.5,-.41,.17,.2,.03,0xffffff],[-.17,.48,-.43,.09,.13,.02,0x173018],[.17,.48,-.43,.09,.13,.02,0x173018],[0,.24,-.41,.3,.07,.03,0x2f6b2a],[0,.86,0,.12,.14,.12,0x4fae36],[.5,.42,-.1,.15,.17,.46,0x3f8fe0],[.5,.44,-.42,.08,.09,.2,0xdfe6ee],[.5,.44,-.54,.13,.13,.05,0xffb52e],[.5,.28,.04,.1,.14,.11,0x2b3a55]],0]});
   if(type==='jamur')return rig(type,{body:[[[0,.42,0,.5,.72,.46,0xf4e6cf],[-.12,.55,-.24,.09,.13,.02,0x2b1d1a],[.12,.55,-.24,.09,.13,.02,0x2b1d1a],[0,.36,-.24,.18,.05,.02,0x9c5a4a],[.31,.36,-.02,.14,.13,.16,0xd9c3a0],[.38,.42,-.16,.17,.19,.52,0x6a4fc9],[.38,.42,-.45,.24,.24,.09,0xe88bd8,1],[.38,.55,-.1,.1,.09,.16,0x2b2347]],.05],head:[[[0,.12,0,1.0,.28,1.0,0xd84a5a],[0,.34,0,.74,.22,.74,0xe25a68],[0,.48,0,.4,.1,.4,0xe25a68],[-.28,.24,-.3,.18,.12,.18,0xfff3e2],[.3,.24,.18,.18,.12,.18,0xfff3e2],[.12,.44,-.3,.16,.08,.16,0xfff3e2],[-.2,.44,.2,.16,.08,.16,0xfff3e2],[.5,.12,-.2,.02,.16,.16,0xfff3e2],[-.2,.12,-.5,.18,.16,.02,0xfff3e2]],.86],legL:[[[0,-.06,0,.18,.14,.24,0xd9c3a0]],.12,-.13],legR:[[[0,-.06,0,.18,.14,.24,0xd9c3a0]],.12,.13]});
-  const k=type==='raja',s=k?0xb58a3a:0x8f949d,d=k?0x8a6524:0x6d727c,e=k?0xff5b2e:0x7dfcff,m=0x7f9b62;
-  const g=rig(type,{body:[[[0,0,0,.95,.9,.6,s],[0,.3,-.02,1.05,.34,.66,d],[-.25,-.12,-.31,.2,.18,.04,k?0xffcb35:m],[.22,.05,-.31,.26,.14,.04,k?0xffcb35:m],[0,-.38,0,.7,.2,.5,d]],1.2],head:[[[0,.22,0,.52,.46,.5,s],[-.12,.24,-.26,.12,.08,.03,e,1],[.12,.24,-.26,.12,.08,.03,e,1],[0,.06,-.26,.3,.06,.03,0x34363d],[0,.38,-.06,.56,.12,.5,d],...(k?[[0,.52,0,.5,.1,.5,0xffcb35],[-.2,.63,-.2,.1,.14,.1,0xffe778],[.2,.63,-.2,.1,.14,.1,0xffe778],[0,.66,-.2,.1,.2,.1,0xff5b4d],[-.2,.63,.2,.1,.14,.1,0xffe778],[.2,.63,.2,.1,.14,.1,0xffe778]]:[[.14,.48,.06,.2,.08,.24,m]])],1.68],
+  const k=type==='raja',V=k&&BOS[v],s=V?V[0]:k?0xb58a3a:0x8f949d,d=V?V[1]:k?0x8a6524:0x6d727c,e=V?V[2]:k?0xff5b2e:0x7dfcff,au=V?V[3]:0xffcb35,m=0x7f9b62;
+  const g=rig(type+(V?v:''),{body:[[[0,0,0,.95,.9,.6,s],[0,.3,-.02,1.05,.34,.66,d],[-.25,-.12,-.31,.2,.18,.04,k?au:m],[.22,.05,-.31,.26,.14,.04,k?au:m],[0,-.38,0,.7,.2,.5,d]],1.2],head:[[[0,.22,0,.52,.46,.5,s],[-.12,.24,-.26,.12,.08,.03,e,1],[.12,.24,-.26,.12,.08,.03,e,1],[0,.06,-.26,.3,.06,.03,0x34363d],[0,.38,-.06,.56,.12,.5,d],...(V?V[4]:k?[[0,.52,0,.5,.1,.5,0xffcb35],[-.2,.63,-.2,.1,.14,.1,0xffe778],[.2,.63,-.2,.1,.14,.1,0xffe778],[0,.66,-.2,.1,.2,.1,0xff5b4d],[-.2,.63,.2,.1,.14,.1,0xffe778],[.2,.63,.2,.1,.14,.1,0xffe778]]:[[.14,.48,.06,.2,.08,.24,m]])],1.68],
     armL:[[[0,-.4,0,.32,.9,.36,s],[0,-.9,0,.42,.34,.46,d],[0,-.92,-.5,.13,.13,.8,0x7a5230],[0,-.92,-.98,.4,.4,.44,k?0xffcb35:0x565b66],[0,-.92,-.98,.46,.12,.48,k?0xe0483e:0x3f434c]],1.55,-.68],armR:[[[0,-.4,0,.32,.9,.36,s],[0,-.9,0,.42,.34,.46,d],[0,-1.18,0,.3,.42,.3,0x2f3446],[0,-1.42,0,.4,.12,.4,k?0xffcb35:0xffb52e],[0,-1.485,0,.22,.02,.22,k?0xff5b2e:0x14161c,k?1:0],[0,-1.1,.2,.12,.3,.1,0xe0483e]],1.55,.68],legL:[[[0,-.34,0,.34,.72,.38,d]],.72,-.24],legR:[[[0,-.34,0,.34,.72,.38,d]],.72,.24]});
   if(k)g.scale.setScalar(1.55);return g}
 
@@ -107,4 +112,6 @@ const G={
   busur:[[0,0,.05,.08,.1,.5,0x6a4fc9],[0,.02,-.36,.05,.05,.5,0xc9b8ff],[0,.02,-.63,.1,.1,.07,0x7dfcff,1],[0,.12,.04,.07,.08,.26,0x2b2347],[0,.12,-.1,.09,.1,.04,0x7dfcff,1],[0,-.12,.18,.07,.17,.09,0x2b2347],[-.1,0,-.2,.12,.04,.05,0xc9b8ff],[.1,0,-.2,.12,.04,.05,0xc9b8ff]],
   bom:[[0,.02,-.12,.22,.22,.62,0x3fa06b],[0,.02,-.44,.27,.27,.08,0xffd34d],[0,.02,.2,.25,.25,.07,0xffd34d],[0,-.16,.08,.08,.18,.1,0x24503a],[0,.16,0,.05,.07,.2,0x24503a],[0,.02,-.485,.15,.15,.02,0x20242e]],
   balok:[[0,0,-.1,.26,.26,.26,0xdba75e],[0,0,-.1,.27,.05,.27,0xa87338],[0,0,-.1,.05,.27,.27,0xa87338]]};
-const gc={};export const gun=id=>{const m=new Mesh(gc[id]||(gc[id]=boxes(G[id],.05)),bodyMat());return m};
+// warna senjata: warna asli dipetakan ke empat warna kulitnya menurut terang-gelapnya
+const kulit=(l,w)=>l.map((b,i)=>{const c=b[6],t=((c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11)/255,q=[...b];q[6]=b[7]?w[3]:t<.28?w[0]:t<.56?w[1]:i%3===2?w[3]:w[2];return q});
+const gc={};export const gun=(id,w='')=>{const W=id!=='balok'&&cari('warna',w),k=id+(W?w:'');return new Mesh(gc[k]||(gc[k]=boxes(W?kulit(G[id],W.w):G[id],.05)),bodyMat())};

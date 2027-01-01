@@ -61,7 +61,7 @@ h2{font:clamp(30px,7vmin,50px)/1.05 'Lilita One',sans-serif;margin:0 0 6px;color
 .btn{min-height:50px;padding:0 18px;background:var(--panel);box-shadow:inset 0 -4px 0 #0004}.btn.go{background:var(--grass);color:#0e2408;font:25px/1 'Lilita One',sans-serif;flex:1.2 1 170px;min-height:60px}.btn.on2{background:var(--gold);color:#3a2600;font:22px/1 'Lilita One',sans-serif;flex:1 1 170px;min-height:60px}.btn:active{transform:translateY(2px)}
 .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.hs button{background:var(--panel);border:3px solid transparent;padding:0 0 6px}.hs img{display:block;width:100%;aspect-ratio:1/.86;object-fit:cover;object-position:50% 20%}
 .cd{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.cd button{background-origin:border-box!important;text-align:left;padding:10px 11px;border:3px solid transparent;min-height:74px;display:flex;flex-direction:column;gap:3px}.cd b{font:18px/1.05 'Lilita One';font-weight:400}.cd span{font:600 13.5px/1.25 Nunito}
-.m-mon{background:#4d3a86}.m-tim{background:linear-gradient(100deg,#a8352d 49.8%,#2a5fb8 50.2%)}.m-beb{background:#9a5a17}.map-desa{background:#2f6f35}.map-kuil{background:#8f6420}.map-salju{background:#3d5a96}.map-bajak{background:#12707f}.map-berapi{background:#9c3a17}.map-bulan{background:#3a3f63}
+.m-mon{background:#4d3a86}.m-mis{background:#1f6b62}.m-tim{background:linear-gradient(100deg,#a8352d 49.8%,#2a5fb8 50.2%)}.m-beb{background:#9a5a17}.map-desa{background:#2f6f35}.map-kuil{background:#8f6420}.map-salju{background:#3d5a96}.map-bajak{background:#12707f}.map-berapi{background:#9c3a17}.map-bulan{background:#3a3f63}
 .dd{display:flex;gap:7px}.dd button{flex:1;min-height:46px;background:var(--panel);border:3px solid transparent}[aria-pressed=true]{border-color:var(--gold)!important}
 .box{background:var(--panel);padding:16px}.box p{margin:0 0 12px;color:var(--mut)}#oA{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 input:not([type=range]){font:800 20px Nunito,sans-serif;min-height:52px;width:100%;border:3px solid #5b74ab;background:var(--dk);color:#fff;padding:0 14px;border-radius:0;user-select:text;-webkit-user-select:text}#oIn{font:34px 'Lilita One',sans-serif;letter-spacing:.24em;text-align:center}#oF{display:grid;gap:10px;align-content:start}
@@ -76,7 +76,9 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
 @media (max-width:620px){.cols,.how,#oA{grid-template-columns:1fr}#oHs{grid-template-columns:repeat(4,1fr)}#eL{grid-template-columns:1fr}.dd{flex-wrap:wrap}.dd button{flex:1 1 40%}#top div{min-width:0;padding:4px 9px}#top b{font-size:21px}#top small{font-size:11px}}
 @media (max-width:760px) and (orientation:portrait){:root{--M:104px}.touch #ammo{left:auto;right:var(--R);transform:none;bottom:auto;top:calc(var(--T) + 116px)}.playing #top{top:calc(var(--T) + 56px);left:auto;right:var(--R);transform:none}#feed{max-width:60vw}#boss{top:calc(var(--T) + 120px)}.touch #hud{bottom:calc(var(--B) + 8px)}#bFire{bottom:calc(var(--B) + 116px)}#bJump{bottom:calc(var(--B) + 116px)}#bZoom,#bLoad{bottom:calc(var(--B) + 250px)}#jh{bottom:calc(var(--B) + 130px)}}
 @media (max-width:430px){.cd{grid-template-columns:1fr}.cd button{min-height:56px}}
-@media (max-height:480px){#online h2{font-size:26px}#oCode{font-size:46px}#oDs button{font-size:14px;padding:0 4px}#online .top{padding:0}#oMsg{min-height:0}h1{font-size:36px}h3{margin:7px 0 5px;font-size:17px}.cols{gap:0 16px}.cd button{min-height:44px;padding:4px 8px;justify-content:center}.cd b{font-size:15px}.cd span{display:none}.dd button{min-height:44px}.hs{gap:5px}.hs img{aspect-ratio:1/.68}.hs button{font-size:14px;padding-bottom:3px}.top{padding-bottom:0;flex-wrap:nowrap}.top .btn{padding:0 11px;font-size:14px}#oHs img{aspect-ratio:1/.8}.act{position:sticky;bottom:0;margin-top:8px}.btn{min-height:44px}.btn.go,.btn.on2{min-height:46px;font-size:20px}#top b{font-size:21px}#top div{min-width:70px;padding:2px 10px 3px}}
+@media (max-height:480px){#ms,#oMs{grid-template-columns:repeat(4,1fr)!important}#ms button,#oMs button{padding:4px 6px}.cd#ms b,.cd#oMs b{font-size:14px}#online h2{font-size:26px}#oCode{font-size:46px}#oDs button{font-size:14px;padding:0 4px}#online .top{padding:0}#oMsg{min-height:0}h1{font-size:36px}h3{margin:7px 0 5px;font-size:17px}.cols{gap:0 16px}.cd button{min-height:44px;padding:4px 8px;justify-content:center}.cd b{font-size:15px}.cd span{display:none}.dd button{min-height:44px}.hs{gap:5px}.hs img{aspect-ratio:1/.68}.hs button{font-size:14px;padding-bottom:3px}.top{padding-bottom:0;flex-wrap:nowrap}.top .btn{padding:0 11px;font-size:14px}#oHs img{aspect-ratio:1/.8}.act{position:sticky;bottom:0;margin-top:8px}.btn{min-height:44px}.btn.go,.btn.on2{min-height:46px;font-size:20px}#top b{font-size:21px}#top div{min-width:70px;padding:2px 10px 3px}}
+#boss:not([hidden])~#flash{top:calc(var(--T) + 118px)}#ms,#oMs{grid-template-columns:1fr 1fr}#kn{left:50%;top:calc(50% + 34px);font-size:19px;color:var(--gold);opacity:0;transform:translateX(-50%)}#kn.on{animation:kn 1s}@keyframes kn{0%,70%{opacity:1}100%{opacity:0}}#eK,#kKoin{color:var(--gold);font:20px 'Lilita One',sans-serif}
+.kol{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:20px}.kol #kSaya{width:100%;background:var(--panel)}.kol p{margin:8px 0;color:var(--mut);font-size:14px}#kMsg{min-height:30px;padding-top:7px;font-weight:800;color:var(--gold)}#kL{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}#kL button{background:var(--panel);border:3px solid transparent;padding:0 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px}#kL img,#kL i{width:100%;max-width:120px;aspect-ratio:1;object-fit:contain;display:block}#kL b{line-height:1.15}#kL span{font-size:14px;color:var(--mut)}#kL .bisa span{color:var(--gold)}#kL .kunci img{opacity:.55}
 @media (prefers-reduced-motion:reduce){#flash.on{animation-timing-function:steps(3)}.lowhp #hurt{animation:none;opacity:.35}}
 </style>
 </head>
@@ -87,7 +89,7 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
 <ul class="h" id="feed" aria-live="polite"></ul>
 <div class="h" id="top"></div>
 <div class="h" id="boss" hidden>Raja Golem<div><i></i></div></div>
-<div class="h" id="hd"></div><div class="h" id="cross"></div><div class="h" id="mark"></div>
+<div class="h" id="hd"></div><div class="h" id="cross"></div><div class="h" id="mark"></div><div class="h" id="kn"></div>
 <div class="h" id="hud"><div id="hp" role="img"><i></i></div><div id="bar" role="group" aria-label="Senjata"></div></div>
 <div class="h" id="ammo"><b></b> <span></span><em></em></div>
 <div id="flash" aria-live="polite"></div>
@@ -101,7 +103,7 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
 <button class="ctl" id="bLoad" aria-label="Isi ulang"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 2v5h-5"/></svg></button>
 
 <div class="ov" id="menu"><div class="in">
- <div class="top"><h1>Perang Balok</h1><div class="row"><button class="btn" id="bHow">Cara main</button><button class="btn snd"></button><button class="btn mus"></button></div></div>
+ <div class="top"><h1>Perang Balok</h1><div class="row"><button class="btn" id="bKol"></button><button class="btn" id="bHow">Cara main</button><button class="btn snd"></button><button class="btn mus"></button></div></div>
  <div class="cols"><section><h3>Pilih jagoan</h3><div class="hs" id="hs"></div></section>
  <section><h3>Mode</h3><div class="cd" id="ms"></div><h3>Dunia</h3><div class="cd" id="ps"></div><h3>Kesulitan</h3><div class="dd" id="ds"></div></section></div>
  <div class="row act"><button class="btn go" id="bGo">Main sendiri</button><button class="btn on2" id="bOn">Main bareng online</button></div>
@@ -113,6 +115,8 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
  <section id="oSet"><h3>Mode</h3><div class="cd" id="oMs"></div><h3>Dunia</h3><div class="cd" id="oPs"></div><h3 id="oDt">Lawan komputer</h3><div class="dd" id="oDs"></div></section></div>
  <h3>Jagoanmu</h3><div class="hs" id="oHs"></div><div class="row act"><button class="btn go" id="oGo">Mulai</button><b id="oWait">Tunggu pembuat ruangan menekan Mulai.</b></div></div>
 </div></div>
+<div class="ov" id="koleksi"><div class="in"><div class="top"><h2>Koleksi</h2><b id="kKoin"></b><button class="btn" id="bKolX">Kembali</button></div>
+ <div class="kol"><div><img id="kSaya" alt="Jagoanmu sekarang"><p>Dapatkan koin dengan mengalahkan musuh dan menyelesaikan permainan.</p></div><div><div class="dd" id="kTab"></div><div id="kMsg" role="status"></div><div id="kL"></div></div></div></div></div>
 <div class="ov" id="how"><div class="in"><h2>Cara main</h2><div class="how">
  <p><b>iPad dan HP.</b> Geser jempol kiri untuk jalan dan jempol kanan untuk melihat. Tahan tombol merah untuk menembak sambil digeser.</p>
  <p><b>Laptop.</b> WASD jalan, mouse membidik, klik kiri tembak, klik kanan bidik dekat, spasi lompat, 1 sampai 5 ganti senjata, R isi ulang, V ganti pandangan.</p>
@@ -126,11 +130,13 @@ body #gsPill{left:auto;right:calc(var(--R) + 112px);bottom:auto;top:calc(var(--T
  <p><b>Lokasi khusus.</b> Balok merah muda melontarkanmu ke atas. Jangan masuk lava di Gunung Berapi. Di Stasiun Bulan lompatanmu jauh lebih tinggi.</p>
  <p><b>Siang, malam, dan cuaca.</b> Langit berganti selama bermain. Saat kabut, kamu dan musuh sama-sama sulit melihat jauh. Dengarkan langkah kaki untuk tahu musuh ada di sebelah mana.</p>
  <p><b>Lawan Monster.</b> Semua monster membawa senjata, jadi berlindunglah di balik balok. Nyawa dipakai bersama satu tim. Raja Golem datang di gelombang 5 dan 10.</p>
+ <p><b>Misi Bersama.</b> Ada tiga tugas: bawa semua barang ke tiang biru, jaga markas dari monster, lalu kalahkan bos. Tiap lokasi punya cerita dan bos sendiri.</p>
+ <p><b>Koin.</b> Kamu dapat koin dari mengalahkan musuh dan menyelesaikan permainan. Tukarkan di Koleksi dengan topi, sayap, atau warna senjata. Koin tersimpan di perangkat ini.</p>
  <p><b>Main bareng</b> paling lancar di WiFi yang sama.</p>
  </div><div class="row"><button class="btn go" id="bHowX">Mengerti</button></div></div></div>
 <div class="ov" id="pause"><div class="in"><h2 id="pT">Jeda</h2><div id="pI"></div><label>Kecepatan melihat<input type="range" id="sens" min=".4" max="2" step=".1"></label>
  <div class="row"><button class="btn pov"></button><button class="btn aut"></button><button class="btn" id="bHow2">Cara main</button><button class="btn snd"></button><button class="btn mus"></button></div><div class="row"><button class="btn go" id="bRes">Lanjut</button><button class="btn" id="bQuit">Keluar ke menu</button></div></div></div>
-<div class="ov" id="end"><div class="in"><h2 id="eT"></h2><div id="eS"></div><ol id="eL"></ol><div class="row"><button class="btn go" id="bAgain">Main lagi</button><button class="btn on2" id="bRoom">Ke ruangan</button><button class="btn" id="bMenu">Menu</button></div><p id="eW">Tunggu pembuat ruangan memulai lagi, atau kembali ke ruangan.</p></div></div>
+<div class="ov" id="end"><div class="in"><h2 id="eT"></h2><div id="eS"></div><b id="eK"></b><ol id="eL"></ol><div class="row"><button class="btn go" id="bAgain">Main lagi</button><button class="btn on2" id="bRoom">Ke ruangan</button><button class="btn" id="bMenu">Menu</button></div><p id="eW">Tunggu pembuat ruangan memulai lagi, atau kembali ke ruangan.</p></div></div>
 <div id="load">Menyusun balok…</div>
 <script src="../limit.js"></script>
 <script type="module" src="game.js"></script>
