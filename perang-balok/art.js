@@ -46,7 +46,8 @@ function tiles(){
   return px}
 export function atlas(){
   let a=tiles(),s=128;const cv=[];
-  for(;;){const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d'),im=g.createImageData(s,s);im.data.set(a);g.putImageData(im,0,0);cv.push(c);if(s===1)break;
+  for(;;){const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d'),im=g.createImageData(s,s);im.data.set(a);g.putImageData(im,0,0);cv.push(c);if(s===8)break; // berhenti saat satu ubin = satu piksel, supaya warna balok tidak bercampur di kejauhan
+   
     const h=s/2,b=new Uint8ClampedArray(h*h*4);for(let y=0;y<h;y++)for(let x=0;x<h;x++){let r=0,q=0,l=0,w=0;for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){const p=((y*2+j)*s+x*2+i)*4,al=a[p+3]/255;r+=a[p]*al;q+=a[p+1]*al;l+=a[p+2]*al;w+=al}const o=(y*h+x)*4;b[o]=r/(w||1);b[o+1]=q/(w||1);b[o+2]=l/(w||1);b[o+3]=w>1.5?255:0}a=b;s=h}
   const t=new CanvasTexture(cv[0]);t.mipmaps=cv;t.generateMipmaps=false;t.magFilter=NearestFilter;t.minFilter=NearestMipmapLinearFilter;t.colorSpace=SRGBColorSpace;return t}
 

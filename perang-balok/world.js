@@ -203,18 +203,18 @@ export class World{
 
   /* ---------- mesh ---------- */
   mesh(ci){
-    if(!this.lt||this.ld)this.relight();const cx=ci%(W/CH)*CH,cz=(ci/(W/CH)|0)*CH,P=[],NN=[],U=[],C=[],T=[],I=[],wp=[],wi=[];const g=(x,y,z)=>this.get(x,y,z);
+    if(!this.lt||this.ld)this.relight();const cx=ci%(W/CH)*CH,cz=(ci/(W/CH)|0)*CH,P=[],NN=[],U=[],C=[],T=[],I0=[],I1=[],wp=[],wi=[];const g=(x,y,z)=>this.get(x,y,z);
     for(let y=0;y<H;y++)for(let z=cz;z<cz+CH;z++)for(let x=cx;x<cx+CH;x++){
       const t=this.b[at(x,y,z)];if(!t)continue;
       if(t===B.WATER){if(g(x,y+1,z)===0){const o=wp.length/3,h=y+.86;wp.push(x,h,z,x,h,z+1,x+1,h,z+1,x+1,h,z);wi.push(o,o+1,o+2,o,o+2,o+3)}continue}
       for(let f=0;f<6;f++){const F=FACES[f],n=F.n,o=g(x+n[0],y+n[1],z+n[2]);if(!see[o]||(o===t&&t!==B.LEAF&&t!==B.PINE)||(y===0&&f===3))continue;
-        const tile=BLOCKS[t][f===2?0:f===3?2:1],u0=(tile%8)/8,v0=1-((tile>>3)+1)/8,b=P.length/3,ao=[];
+        const tile=BLOCKS[t][f===2?0:f===3?2:1],u0=(tile%8)/8,v0=1-((tile>>3)+1)/8,b=P.length/3,ao=[],I=t===B.LEAF||t===B.PINE||t===B.GLASS||t===B.CACTUS?I1:I0;
         for(let k=0;k<4;k++){const c=F.c[k],s1=op(g(x+n[0]+F.a[k][0],y+n[1]+F.a[k][1],z+n[2]+F.a[k][2])),s2=op(g(x+n[0]+F.b[k][0],y+n[1]+F.b[k][1],z+n[2]+F.b[k][2])),s3=op(g(x+n[0]+F.a[k][0]+F.b[k][0],y+n[1]+F.a[k][1]+F.b[k][1],z+n[2]+F.a[k][2]+F.b[k][2]));
           const a=s1&&s2?0:3-s1-s2-s3;ao.push(a);P.push(x+c[0],y+c[1],z+c[2]);NN.push(...n);U.push(u0+(F.uv[k][0]*.94+.03)/8,v0+(F.uv[k][1]*.94+.03)/8);
           let l=[.5,.68,.85,1][a];if(GLOW[t])l=GLOW[t];const sh=GLOW[t]?1:F.s*(.95+hash(x*7+y,z,3)*.08);C.push(l*sh,l*sh,l*sh);
           if(GLOW[t])T.push(255);else{const X=x+n[0],Y=y+n[1],Z=z+n[2],p=F.a[k],r=F.b[k],v=(this.lit(X,Y,Z)*2+this.lit(X+p[0],Y+p[1],Z+p[2])+this.lit(X+r[0],Y+r[1],Z+r[2]))/4/LMAX;T.push(v*v*215*l)}}
         if(ao[0]+ao[2]<ao[1]+ao[3])I.push(b+1,b+2,b+3,b+1,b+3,b);else I.push(b,b+1,b+2,b,b+2,b+3)}}
-    const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(new Float32Array(P),3));geo.setAttribute('normal',new BufferAttribute(new Int8Array(NN),3));geo.setAttribute('uv',new BufferAttribute(new Float32Array(U),2));geo.setAttribute('color',new BufferAttribute(new Float32Array(C),3));geo.setAttribute('lt',new BufferAttribute(new Uint8Array(T),1,true));geo.setIndex(I);
+    const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(new Float32Array(P),3));geo.setAttribute('normal',new BufferAttribute(new Int8Array(NN),3));geo.setAttribute('uv',new BufferAttribute(new Float32Array(U),2));geo.setAttribute('color',new BufferAttribute(new Float32Array(C),3));geo.setAttribute('lt',new BufferAttribute(new Uint8Array(T),1,true));geo.setIndex(I0.concat(I1));geo.addGroup(0,I0.length,0);if(I1.length)geo.addGroup(I0.length,I1.length,1);
     let wat=null;if(wp.length){wat=new BufferGeometry();wat.setAttribute('position',new BufferAttribute(new Float32Array(wp),3));wat.setIndex(wi)}
     return{geo,wat}}
 
