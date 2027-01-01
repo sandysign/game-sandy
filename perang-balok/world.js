@@ -27,7 +27,7 @@ export const MAPS=[
   {id:'bulan',name:'Stasiun Bulan',info:'Lompat tinggi di gravitasi ringan',sky:[0x05070f,0x1a2346],sun:0xffffff,hemi:[0xc8d4ff,0x6a6e80],fog:[60,135],sd:[.6,.75,.3],water:0xb0b3bd,cloud:0,stars:true,grav:.42}];
 
 export class World{
-  constructor(mapId,seed){this.b=new Uint8Array(N);this.g=new Int16Array(W*D);this.dirty=new Set();this.edits=new Map();this.dmg=new Map();this.map=MAPS.find(m=>m.id===mapId)||MAPS[0];this.seed=seed;this.R=rng(seed);this.gen();this.dirty.clear();this.edits.clear();for(let i=0;i<(W/CH)*(D/CH);i++)this.dirty.add(i)}
+  constructor(mapId,seed,lapang=false){this.L=lapang?6:0;this.b=new Uint8Array(N);this.g=new Int16Array(W*D);this.dirty=new Set();this.edits=new Map();this.dmg=new Map();this.map=MAPS.find(m=>m.id===mapId)||MAPS[0];this.seed=seed;this.R=rng(seed);this.gen();this.dirty.clear();this.edits.clear();for(let i=0;i<(W/CH)*(D/CH);i++)this.dirty.add(i)}
   get(x,y,z){if(y<0)return B.BED;if(y>=H)return 0;if(x<0||z<0||x>=W||z>=D)return y<=SEA?B.SAND:0;return this.b[at(x,y,z)]}
   solid(x,y,z){if(x<0||z<0||x>=W||z>=D)return true;const b=y<0?B.BED:y>=H?0:this.b[at(x,y,z)];return b!==0&&!liq(b)}
   put(x,y,z,t){if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return;this.b[at(x,y,z)]=t}
@@ -38,7 +38,7 @@ export class World{
 
   /* ---------- pembuat peta ---------- */
   gen(){
-    const s=this.seed,m=this.map.id;
+    const s=this.seed,m=this.map.id;if(this.L)return this.lapang(m,s);
     for(let z=0;z<D;z++)for(let x=0;x<W;x++){
       if(m==='berapi'||m==='bulan'||m==='bajak'){const h=this.bumi(m,x,z,s);this.g[x+z*W]=h;this.column(x,z,h);continue}
       let h=5+noise(x,z,s,17)*(m==='desa'?5:3.2)+noise(x,z,s+9,7)*1.6;
@@ -46,21 +46,40 @@ export class World{
       h=Math.floor(h);this.g[x+z*W]=h;this.column(x,z,h)}
     if(m==='desa')this.desa();else if(m==='kuil')this.kuil();else if(m==='salju')this.salju();else this[m]();
   }
+  // lahan untuk mode Bangun Markas: tengahnya datar dan kosong, hiasan hanya di pinggir dan sudut peta
+  lapang(m,s){
+    const L=this.L,R=this.R,C=35.5,K=this.keep=new Set();
+    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const r=Math.sqrt((x-C)*(x-C)+(z-C)*(z-C));let h;
+      if(m==='berapi'||m==='bulan'||m==='bajak')h=this.bumi(m,x,z,s);else{h=5+noise(x,z,s,17)*4+noise(x,z,s+9,7)*1.6;const e=Math.min(x,z,W-1-x,D-1-z)+noise(x,z,s+5,6)*3-1;if(e<8)h=1+(h-1)*Math.max(0,e)/8}
+      if(h>L)h=L+(h-L)*.6;h=Math.floor(L+(h-L)*Math.max(0,Math.min(1,(r-22)/5))+.5);
+      if(m==='berapi'){const q=Math.sqrt((x-13)*(x-13)+(z-13)*(z-13));if(q<9.5)h=Math.max(h,Math.floor(L+(9.5-Math.max(q,3))*.95))}
+      this.g[x+z*W]=h;this.column(x,z,h);if(r<22.5)K.add(x+z*W)}
+    const hias=(n,f)=>this.scatter(n,(x,z)=>{if(this.free(x-1,z-1,3,3))f(x,z)}),pohon=(n,k)=>this.scatter(n,(x,z)=>this.tree(x,z,k));
+    if(m==='desa'){this.tower(9,10,B.COBBLE,9);this.house(53,9,9,8,B.PLASTER,B.BRICK);this.house(9,54,9,8,B.PLANK,B.ROOF);this.house(54,54,8,8,B.PLASTER,B.ROOF);pohon(130)}
+    else if(m==='kuil'){const y=this.flat(8,8,12,12)+1;for(let i=0;i<6;i++)this.box(8+i,y+i,8+i,12-2*i,1,12-2*i,i%3===2?B.PLASTER:B.SANDST);this.box(13,y+6,13,2,1,2,B.GOLD);
+      this.tower(57,57,B.SANDST);this.house(54,9,8,8,B.PLASTER,B.SANDST);this.ruin(11,56,B.SANDST);this.ruin(14,61,B.BRICK);pohon(60,'palm');hias(70,(x,z)=>this.box(x,this.g[x+z*W]+1,z,1,2+Math.floor(R()*2),1,B.CACTUS))}
+    else if(m==='salju'){this.tower(10,10,B.BRICK,9);this.tower(57,57,B.COBBLE,8);this.house(54,9,8,8,B.LOG,B.SNOW);this.house(9,54,8,8,B.LOG,B.SNOW);hias(14,(x,z)=>this.box(x,this.g[x+z*W]+1,z,1,1+Math.floor(R()*3),1,B.ICE));pohon(130,'pine')}
+    else if(m==='bajak'){this.suar(56,56);this.house(54,10,8,7,B.PLANK,B.SANDST);this.house(10,54,7,8,B.LOG,B.RED);this.ruin(11,11,B.COBBLE);this.box(15,this.g[15+15*W]+1,15,2,1,2,B.GOLD);this.selat();pohon(120,'palm')}
+    else if(m==='berapi'){const t=this.g[13+13*W];for(let z=10;z<17;z++)for(let x=10;x<17;x++)if((x-13)*(x-13)+(z-13)*(z-13)<9){for(let y=3;y<=t;y++)this.put(x,y,z,y<t-2?B.MAGMA:y<t?B.LAVA:0);this.g[x+z*W]=t-3}
+      for(let z=3;z<23;z++)for(let x=3;x<23;x++){const q=(x-13)*(x-13)+(z-13)*(z-13);if(q>=9&&q<90){K.add(x+z*W);if(R()<.13)this.put(x,this.g[x+z*W],z,B.MAGMA)}}this.kawah=[13.5,t+.4,13.5];
+      this.tower(57,57,B.BASALT,10);this.house(53,9,9,8,B.STONE,B.BRICK);this.ruin(11,57,B.BASALT);hias(26,(x,z)=>{for(const[a,b]of[[0,0],[1,0],[0,1]])this.box(x+a,this.g[x+a+(z+b)*W]+1,z+b,1,1+Math.floor(R()*5),1,B.BASALT)});pohon(60,'dead')}
+    else{this.roket(13,13);this.kubah(58,58);this.kubah(58,13);this.hut(9,54,9,8);this.batu(60)}
+    this.crates(50)}
   // bentuk tanah tiga lokasi baru
   bumi(m,x,z,s){
     const n=noise(x,z,s,15),e=Math.min(x,z,W-1-x,D-1-z)+noise(x,z,s+5,6)*3-1;let h;
     if(m==='bulan'){const k=Math.max(0,Math.min(1,(Math.min(x,z,W-1-x,D-1-z)-1)/6));h=5+n*3.4*k;
       for(let i=0;i<11;i++){const a=hash(i,3,s)*60+6,b=hash(i,7,s)*60+6,r=3.5+hash(i,11,s)*3.5,d=Math.sqrt((x-a)*(x-a)+(z-b)*(z-b));if(d<r)h-=2.3*(1-d*d/(r*r))*k;else if(d<r+1.6)h+=.8*k}
       return Math.max(4,Math.floor(h))}
-    if(m==='berapi'){h=5.4+n*2.4;const dx=x-35.5,dz=z-35.5,d=Math.sqrt(dx*dx+dz*dz);if(d<21)h=Math.max(h,6+(21-Math.max(d,5.5))*.84)}
+    if(m==='berapi'){h=5.4+n*2.4;const dx=x-35.5,dz=z-35.5,d=Math.sqrt(dx*dx+dz*dz);if(d<21&&!this.L)h=Math.max(h,6+(21-Math.max(d,5.5))*.84)}
     else{h=5+n*3.4+noise(x,z,s+9,7)*1.3;
-      if(z<27&&x>9&&x<62){const q=Math.max(0,Math.min(1,(z-21)/5)),c=Math.max(0,Math.min(1,Math.max(13-x,x-58)/4)),k=Math.max(q,c);h=1+(h-1)*k}} // teluk untuk kapal
+      if(z<27&&x>9&&x<62&&!this.L){const q=Math.max(0,Math.min(1,(z-21)/5)),c=Math.max(0,Math.min(1,Math.max(13-x,x-58)/4)),k=Math.max(q,c);h=1+(h-1)*k}} // teluk untuk kapal
     if(e<8)h=1+(h-1)*Math.max(0,e)/8;return Math.floor(h)}
   column(x,z,h){const m=this.map.id;for(let y=0;y<H;y++){let t=0;
       if(y===0)t=B.BED;else if(y<=h){const top=y===h,sand=h<=SEA+1;
         t=m==='bulan'?(y>h-3?B.MOON:B.STONE):m==='berapi'?(top&&hash(x,z,7)<.55?B.ASH:B.BASALT):m==='kuil'?(y>h-3?B.SAND:B.SANDST):sand&&y>h-2?B.SAND:top?(m==='salju'?B.SNOW:B.GRASS):y>h-3?B.DIRT:B.STONE}
       else if(y<=SEA)t=m==='berapi'?B.LAVA:m==='bulan'?0:B.WATER;this.b[at(x,y,z)]=t}}
-  flat(x0,z0,w,d,pad=1){let s=0,n=0;for(let z=z0;z<z0+d;z++)for(let x=x0;x<x0+w;x++){s+=this.g[x+z*W];n++}const h=Math.max(SEA+2,Math.floor(s/n+.5));
+  flat(x0,z0,w,d,pad=1){let s=0,n=0;for(let z=z0;z<z0+d;z++)for(let x=x0;x<x0+w;x++){s+=this.g[x+z*W];n++}const h=this.L||Math.max(SEA+2,Math.floor(s/n+.5));
     for(let z=z0-pad;z<z0+d+pad;z++)for(let x=x0-pad;x<x0+w+pad;x++){if(x<1||z<1||x>=W-1||z>=D-1)continue;this.g[x+z*W]=h;this.column(x,z,h)}
     // tepi dibuat landai supaya selalu bisa dinaiki
     for(let r=1;r<7;r++)for(let z=z0-pad-r;z<z0+d+pad+r;z++)for(let x=x0-pad-r;x<x0+w+pad+r;x++){if(x<1||z<1||x>=W-1||z>=D-1)continue;const q=Math.max(x0-pad-x,x-(x0+w+pad-1),z0-pad-z,z-(z0+d+pad-1));if(q!==r)continue;const o=this.g[x+z*W],n2=Math.min(h+r,Math.max(h-r,o));if(n2!==o&&!this.keep?.has(x+z*W)){this.g[x+z*W]=n2;this.column(x,z,n2)}}
@@ -122,6 +141,9 @@ export class World{
 
   // balok pelontar di tanah, melempar pemain ke atas
   pads(L){for(const[x,z]of L){const y=this.flat(x,z,2,2,0);this.box(x,y,z,2,1,2,B.PAD)}}
+  suar(lx,lz){this.tower(lx,lz,B.PLASTER,15);const ly=this.g[lx+lz*W];for(let y=ly+1;y<ly+15;y++)if((y-ly-1)%6<3)for(let a=1;a<4;a++)for(let b=1;b<4;b++)this.put(lx+a,y,lz+b,B.RED);
+    for(const[a,b]of[[0,0],[4,0],[0,4],[4,4]])this.box(lx+a,ly+16,lz+b,1,3,1,B.LOG);this.box(lx,ly+19,lz,5,1,5,B.RED);this.box(lx+1,ly+20,lz+1,3,1,3,B.RED);this.box(lx+2,ly+16,lz+2,1,3,1,B.LAMP);}
+  selat(){for(let z=0;z<D;z++)for(let x=0;x<W;x++){const e=Math.min(x,z,W-1-x,D-1-z);if(e>6)continue;const o=this.g[x+z*W],n=e<5?1:Math.min(o,e-2);if(o>n){this.g[x+z*W]=n;this.column(x,z,n)}}}
   bajak(){
     const R=this.R,DK=SEA+4,x0=18,x1=54,cz=13; // kapal: haluan di kanan, lebar mengecil di ujung
     for(let x=x0;x<=x1;x++){const t=x>44?(x-44)/10:x<22?(22-x)*.16:0,hw=Math.floor(5.3*(1-t*t)+.3),lift=x>49?2:0;
@@ -148,12 +170,11 @@ export class World{
     this.box(gx-11,gy+1,gz-1,23,3,3,0);this.box(gx-1,gy+1,gz-11,3,3,23,0);this.box(gx-3,gy+1,gz-5,3,1,3,B.GOLD);this.box(gx-3,gy+2,gz-4,2,1,1,B.GOLD);this.box(gx+3,gy+1,gz+3,2,2,1,B.CRATE);this.box(gx+3,gy+1,gz-4,1,1,2,B.CRATE);
     for(const[a,b]of[[5,2],[-5,2],[2,5],[2,-5],[9,2],[-9,2],[2,9],[2,-9]])this.put(gx+a,gy+3,gz+b,B.LAMP);
     // mercusuar merah putih
-    const lx=56,lz=53;this.tower(lx,lz,B.PLASTER,15);const ly=this.g[lx+lz*W];for(let y=ly+1;y<ly+15;y++)if((y-ly-1)%6<3)for(let a=1;a<4;a++)for(let b=1;b<4;b++)this.put(lx+a,y,lz+b,B.RED);
-    for(const[a,b]of[[0,0],[4,0],[0,4],[4,4]])this.box(lx+a,ly+16,lz+b,1,3,1,B.LOG);this.box(lx,ly+19,lz,5,1,5,B.RED);this.box(lx+1,ly+20,lz+1,3,1,3,B.RED);this.box(lx+2,ly+16,lz+2,1,3,1,B.LAMP);
+    this.suar(56,53);
     this.house(37,46,8,7,B.PLANK,B.SANDST);this.house(52,36,8,7,B.LOG,B.SANDST);this.house(12,31,7,7,B.PLANK,B.RED);this.ruin(33,38,B.COBBLE);this.ruin(46,60,B.MOSS);this.ruin(28,60,B.COBBLE);
     this.pads([[32,46],[48,45],[31,55]]);
     // selat di sekeliling pulau supaya perahu bisa berkeliling
-    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const e=Math.min(x,z,W-1-x,D-1-z);if(e>6)continue;const o=this.g[x+z*W],n=e<5?1:Math.min(o,e-2);if(o>n){this.g[x+z*W]=n;this.column(x,z,n)}}
+    this.selat();
     this.scatter(60,(x,z)=>this.tree(x,z,'palm'));this.crates(24)}
   berapi(){
     const R=this.R,lv=17;for(let z=28;z<44;z++)for(let x=28;x<44;x++){const a=x-35.5,b=z-35.5,d=a*a+b*b;if(d<30){const h=this.g[x+z*W];for(let y=8;y<=h;y++)this.put(x,y,z,y<=lv-4?B.MAGMA:y<=lv?B.LAVA:0);this.g[x+z*W]=lv-4}}
@@ -173,26 +194,29 @@ export class World{
     // jalur kereta: ruang kosong di atas rel dan tiang penyangga
     for(const[px,py,pz]of REL)for(let y=Math.floor(py-.2);y<=py+3;y++)for(let z=Math.floor(pz-1);z<=pz+1;z++)for(let x=Math.floor(px-1);x<=px+1;x++)if(!liq(this.b[at(x,y,z)]))this.put(x,y,z,0);
     for(let i=0;i<REL.length;i+=7){const[px,py,pz]=REL[i],x=Math.floor(px),z=Math.floor(pz);let y=Math.floor(py-.2)-1;if(y+1>py-.3)y--;for(;y>0&&!this.b[at(x,y,z)];y--)this.put(x,y,z,B.LOG)}}
-  bulan(){
-    const R=this.R,rx=36,rz=36,y=this.flat(29,29,15,15)+1;this.box(29,y-1,29,15,1,15,B.METAL);for(let i=0;i<15;i++)for(const[a,b]of[[29+i,29],[29+i,43],[29,29+i],[43,29+i]])this.put(a,y-1,b,i%2?B.BLACK:B.GOLD);
+  roket(rx,rz){
+    const p=rx-7,q=rz-7,y=this.flat(p,q,15,15)+1;this.box(p,y-1,q,15,1,15,B.METAL);for(let i=0;i<15;i++)for(const[a,b]of[[p+i,q],[p+i,q+14],[p,q+i],[p+14,q+i]])this.put(a,y-1,b,i%2?B.BLACK:B.GOLD);
     // roket: badan bulat berongga, dua lantai, pintu di dua sisi
     for(let k=0;k<20;k++)for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const d=a*a+b*b,r=k<14?3.5:3.5-(k-13)*.5,q=r*r,i=(r-1.2)*(r-1.2);if(d>q)continue;this.put(rx+a,y+k,rz+b,k>=14?B.RED:d>i?(k===6||k===12?B.RED:B.PLASTER):k===7&&d>1?B.METAL:0)}
     this.box(rx,y+20,rz,1,3,1,B.LOG);this.put(rx,y+23,rz,B.NEON);
     this.box(rx-1,y,rz-4,3,3,9,0);this.box(rx,y-1,rz,1,1,1,B.PAD);this.box(rx-1,y+8,rz-4,3,3,2,0);for(const[a,b]of[[3,0],[-3,0]])for(const k of[3,9])this.put(rx+a,y+k,rz+b,B.NEON);this.put(rx-2,y+4,rz-1,B.LAMP);this.put(rx+2,y+4,rz+1,B.LAMP);this.put(rx+2,y+8,rz+1,B.CRATE);this.put(rx-2,y+8,rz+1,B.GOLD);
-    for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let k=0;k<6;k++){const w=k<3?2:1;for(let i=0;i<w;i++)this.put(rx+a*(3+i),y+k,rz+b*(3+i),B.RED)}
-    // kubah kaca dengan kebun
-    for(const[x,z]of[[15,15],[56,56],[56,16]]){const g=this.flat(x-7,z-7,15,15)+1;for(let b=-7;b<=7;b++)for(let a=-7;a<=7;a++){const d=a*a+b*b;if(d<46)this.put(x+a,g-1,z+b,d>34?B.METAL:B.GRASS);for(let k=0;k<7;k++){const e=d+k*k;if(e<50&&e>=36)this.put(x+a,g+k,z+b,k===0?B.METAL:B.GLASS)}}
+    for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let k=0;k<6;k++){const w=k<3?2:1;for(let i=0;i<w;i++)this.put(rx+a*(3+i),y+k,rz+b*(3+i),B.RED)}}
+  // kubah kaca dengan kebun
+  kubah(x,z){const g=this.flat(x-7,z-7,15,15)+1;for(let b=-7;b<=7;b++)for(let a=-7;a<=7;a++){const d=a*a+b*b;if(d<46)this.put(x+a,g-1,z+b,d>34?B.METAL:B.GRASS);for(let k=0;k<7;k++){const e=d+k*k;if(e<50&&e>=36)this.put(x+a,g+k,z+b,k===0?B.METAL:B.GLASS)}}
       this.box(x-1,g,z-7,3,3,15,0);this.box(x-7,g,z-1,15,3,3,0);this.box(x-1,g-1,z-7,3,1,15,B.METAL);this.box(x-7,g-1,z-1,15,1,3,B.METAL);
       for(const[a,b]of[[3,3],[-3,-3]]){this.box(x+a,g,z+b,1,2,1,B.LOG);this.box(x+a-1,g+2,z+b-1,3,1,3,B.LEAF);this.put(x+a,g+3,z+b,B.LEAF)}this.put(x+3,g,z-3,B.CRATE);this.put(x-3,g,z+3,B.LAMP);this.put(x,g+6,z,B.NEON)}
+  hut(x,z,w,d){const g=this.flat(x,z,w,d)+1;this.box(x,g-1,z,w,1,d,B.METAL);this.walls(x,g,z,w,4,d,B.METAL);this.box(x,g+4,z,w,1,d,B.METAL);this.walls(x,g+2,z,w,1,d,B.NEON);for(const q of[z,z+d-1])this.box(x+(w>>1)-1,g,q,3,3,1,0);for(const q of[x,x+w-1])this.box(q,g,z+(d>>1)-1,1,3,3,0);this.put(x+1,g+3,z+1,B.LAMP);this.put(x+w-2,g+3,z+d-2,B.LAMP);this.box(x+1,g,z+d-2,1,1,1,B.CRATE);this.box(x+2,g+5,z+2,w-4,1,d-4,B.PANEL)}
+  batu(n){const R=this.R;this.scatter(n,(x,z)=>{if(this.free(x,z,2,2)){const g=this.g[x+z*W]+1;this.put(x,g,z,B.STONE);if(R()<.6)this.put(x+1,this.g[x+1+z*W]+1,z,B.STONE);if(R()<.5)this.put(x,g+1,z,B.STONE)}});}
+  bulan(){
+    this.roket(36,36);for(const[x,z]of[[15,15],[56,56],[56,16]])this.kubah(x,z);
     // markas astronot dan panel surya
-    const hut=(x,z,w,d)=>{const g=this.flat(x,z,w,d)+1;this.box(x,g-1,z,w,1,d,B.METAL);this.walls(x,g,z,w,4,d,B.METAL);this.box(x,g+4,z,w,1,d,B.METAL);this.walls(x,g+2,z,w,1,d,B.NEON);for(const q of[z,z+d-1])this.box(x+(w>>1)-1,g,q,3,3,1,0);for(const q of[x,x+w-1])this.box(q,g,z+(d>>1)-1,1,3,3,0);this.put(x+1,g+3,z+1,B.LAMP);this.put(x+w-2,g+3,z+d-2,B.LAMP);this.box(x+1,g,z+d-2,1,1,1,B.CRATE);this.box(x+2,g+5,z+2,w-4,1,d-4,B.PANEL)};
-    hut(10,50,9,8);hut(20,57,8,8);hut(32,9,9,8);
+    this.hut(10,50,9,8);this.hut(20,57,8,8);this.hut(32,9,9,8);
     for(const[x,z]of[[24,12],[46,8],[62,35],[7,34],[46,62],[24,49]]){const g=this.flat(x,z,5,3,0)+1;this.box(x+2,g,z+1,1,2,1,B.METAL);this.box(x,g+2,z,5,1,3,B.PANEL)}
     // mobil bulan
     for(const[x,z]of[[22,30],[49,46]]){const g=this.flat(x,z,5,4,0)+1;for(const[a,b]of[[0,0],[4,0],[0,3],[4,3]])this.put(x+a,g,z+b,B.BLACK);this.box(x,g+1,z,5,1,4,B.METAL);this.box(x+3,g+2,z+1,1,1,2,B.GLASS);this.put(x,g+2,z+1,B.NEON)}
     // panggung melayang, dicapai lewat balok pelontar
     for(const[x,z,h]of[[24,22,8],[46,26,10],[47,38+13,8],[22,40,10]]){const g=this.flat(x,z,2,2,0);this.box(x,g,z,2,1,2,B.PAD);const a=x+3,t=g+h;this.box(a,t,z-1,5,1,5,B.METAL);this.box(a+1,t,z,3,1,3,B.PANEL);this.put(a+4,t+1,z+3,B.LAMP);this.put(a+4,t+1,z-1,B.CRATE);this.put(a+2,t+1,z+1,B.GOLD)}
-    this.scatter(26,(x,z)=>{if(this.free(x,z,2,2)){const g=this.g[x+z*W]+1;this.put(x,g,z,B.STONE);if(R()<.6)this.put(x+1,this.g[x+1+z*W]+1,z,B.STONE);if(R()<.5)this.put(x,g+1,z,B.STONE)}});this.crates(24)}
+    this.batu(26);this.crates(24)}
 
   /* ---------- cahaya lampu ---------- */
   // menyebar dari balok bercahaya ke ruang kosong di sekitarnya, dipakai saat malam (hanya untuk gambar)
