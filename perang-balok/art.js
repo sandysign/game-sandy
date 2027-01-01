@@ -43,6 +43,10 @@ function tiles(){
   each(34,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6.6?[0x4b2a6b,1]:d>5.6?[0xffffff,1]:Math.abs(x-7.5)<1.2||(y<9&&Math.abs(x-7.5)<7.6-Math.abs(y-2)*1.1&&y>2&&Math.abs(x-7.5)<y-1.5)?[0xffffff,1]:[0xff5ad0,n(.96,1.04)]});each(37,(x,y)=>y<4?[0xff5ad0,1]:[(x>>2)%2?0x4b2a6b:0x653a8f,n(.95,1.04)]);
   each(35,(x,y)=>[0x4d4853,(x%5===0?.75:x%5===2?1.12:1)*n(.94,1.05)]);each(36,()=>[0x3a3138,n(.9,1.08)]);for(let i=0;i<5;i++){let x=Math.floor(R()*16),y=Math.floor(R()*16);for(let k=0;k<9;k++){set(36,(x+16)%16,(y+16)%16,pick([0xff8a2a,0xffc04a,0xff5a1a]));if(R()<.5)x+=R()<.5?1:-1;else y++}}
   each(38,(x,y)=>[0x2a2c36,((x>>1)+(y>>1))%2?1.08:.94]);each(39,()=>[0x766b70,n(.93,1.05)]);blob(39,0,11,[0x655b61,0x8a7e82]);each(40,(x,y)=>x<2||y<2||x>13||y>13?[0x2c4a66,1]:[0x6ff4ff,n(.97,1.03)]);
+  // mode bangun markas: balok duri dan menara penembak
+  each(41,(x,y)=>{const a=x%8,b=y%8,d=Math.abs(a-3.5);return d<b*.5+.3&&b<7?[d<.6?0xffffff:a<3.5?0xd5dae4:0x9aa3b4,1]:[b===7?0x3a2a22:0x6b4a32,n(.92,1.05)]});
+  each(42,(x,y)=>y<2||y>13?[0x23345c,1]:x<2||x>13?[0x2f4f92,1]:Math.hypot(x-7.5,y-7.5)<2.4?[0xffe27a,1]:Math.hypot(x-7.5,y-7.5)<4.2?[0x17223f,1]:[0x3b6fc4,n(.95,1.04)]);
+  each(43,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?[0x23345c,1]:d<2?[0xffe27a,1]:[0x3b6fc4,n(.95,1.04)]});
   return px}
 export function atlas(){
   let a=tiles(),s=128;const cv=[];

@@ -5,13 +5,13 @@ import {REL} from './rel.js';
 export const W=72,D=72,H=32,SEA=3,CH=12;
 const N=W*D*H;
 // id blok: [nama, ubin atas, ubin samping, ubin bawah, kekuatan]
-export const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,PLANK:5,LOG:6,LEAF:7,COBBLE:8,GLASS:9,SNOW:10,ICE:11,BRICK:12,SANDST:13,WATER:14,BED:15,RED:16,BLUE:17,CRATE:18,CACTUS:19,LAMP:20,GOLD:21,PLASTER:22,ROOF:23,PINE:24,MOSS:25,LAVA:26,MOON:27,METAL:28,PANEL:29,PAD:30,BASALT:31,MAGMA:32,BLACK:33,ASH:34,NEON:35};
-export const BLOCKS=[null,[0,1,2,3],[2,2,2,3],[3,3,3,6],[4,4,4,3],[5,5,5,4],[7,6,7,5],[8,8,8,1],[9,9,9,6],[10,10,10,1],[11,12,2,3],[13,13,13,2],[14,14,14,6],[15,16,15,5],[17,17,17,99],[18,18,18,1e9],[19,19,19,4],[20,20,20,4],[21,21,21,4],[23,22,23,2],[24,24,24,2],[25,25,25,6],[26,26,26,4],[27,27,27,4],[28,28,28,1],[29,29,29,6],[30,30,30,99],[31,31,31,3],[32,32,32,6],[33,32,32,5],[34,37,37,8],[35,35,35,6],[36,36,36,5],[38,38,38,4],[39,39,35,3],[40,40,40,4]];
+export const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,PLANK:5,LOG:6,LEAF:7,COBBLE:8,GLASS:9,SNOW:10,ICE:11,BRICK:12,SANDST:13,WATER:14,BED:15,RED:16,BLUE:17,CRATE:18,CACTUS:19,LAMP:20,GOLD:21,PLASTER:22,ROOF:23,PINE:24,MOSS:25,LAVA:26,MOON:27,METAL:28,PANEL:29,PAD:30,BASALT:31,MAGMA:32,BLACK:33,ASH:34,NEON:35,DURI:36,MENARA:37};
+export const BLOCKS=[null,[0,1,2,3],[2,2,2,3],[3,3,3,6],[4,4,4,3],[5,5,5,4],[7,6,7,5],[8,8,8,1],[9,9,9,6],[10,10,10,1],[11,12,2,3],[13,13,13,2],[14,14,14,6],[15,16,15,5],[17,17,17,99],[18,18,18,1e9],[19,19,19,4],[20,20,20,4],[21,21,21,4],[23,22,23,2],[24,24,24,2],[25,25,25,6],[26,26,26,4],[27,27,27,4],[28,28,28,1],[29,29,29,6],[30,30,30,99],[31,31,31,3],[32,32,32,6],[33,32,32,5],[34,37,37,8],[35,35,35,6],[36,36,36,5],[38,38,38,4],[39,39,35,3],[40,40,40,4],[41,41,41,4],[43,42,42,7]];
 // cairan bisa dilewati badan dan peluru
 export const liq=b=>b===B.WATER||b===B.LAVA;
 const GLOW={[B.LAMP]:1.7,[B.LAVA]:1.5,[B.MAGMA]:1.3,[B.NEON]:1.6};
 const LMAX=9;
-export const COLORS=[0,0x6fbf45,0x8f6239,0x8b8f96,0xe8d596,0xb98a52,0x7a5a35,0x4f9a3a,0x7e8288,0xcfeef5,0xf4f9ff,0x9fd4f2,0xb4573f,0xdcc07c,0x3f8fd8,0x44464d,0xd8433b,0x3a76d8,0xc9914a,0x4c9a46,0xffe08a,0xffcf3a,0xeee6d6,0x8a4a3c,0x2f6b4d,0x7d9466,0xff7a1e,0xb9bcc6,0xe4e9f0,0x2b4f9e,0xff5ad0,0x4a4550,0xd8541e,0x2a2c36,0x6e6468,0x5ff2ff];
+export const COLORS=[0,0x6fbf45,0x8f6239,0x8b8f96,0xe8d596,0xb98a52,0x7a5a35,0x4f9a3a,0x7e8288,0xcfeef5,0xf4f9ff,0x9fd4f2,0xb4573f,0xdcc07c,0x3f8fd8,0x44464d,0xd8433b,0x3a76d8,0xc9914a,0x4c9a46,0xffe08a,0xffcf3a,0xeee6d6,0x8a4a3c,0x2f6b4d,0x7d9466,0xff7a1e,0xb9bcc6,0xe4e9f0,0x2b4f9e,0xff5ad0,0x4a4550,0xd8541e,0x2a2c36,0x6e6468,0x5ff2ff,0xc9ced8,0x3b6fc4];
 const see=new Uint8Array(64);for(const b of[0,B.LEAF,B.GLASS,B.WATER,B.PINE,B.CACTUS])see[b]=1;
 export const at=(x,y,z)=>x+W*(z+D*y);
 export const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
