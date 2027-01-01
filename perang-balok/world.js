@@ -1,6 +1,7 @@
 // Dunia balok: data, pembuat peta, mesh, tabrakan, sinar, dan peta jalan untuk bot.
 // Peta harus persis sama di semua perangkat, jadi pembuatnya hanya memakai + - * dan hash bilangan bulat (tanpa Math.sin).
 import {BufferGeometry,BufferAttribute} from './lib/three.min.js';
+import {REL} from './rel.js';
 export const W=72,D=72,H=32,SEA=3,CH=12;
 const N=W*D*H;
 // id blok: [nama, ubin atas, ubin samping, ubin bawah, kekuatan]
@@ -151,6 +152,8 @@ export class World{
     for(const[a,b]of[[0,0],[4,0],[0,4],[4,4]])this.box(lx+a,ly+16,lz+b,1,3,1,B.LOG);this.box(lx,ly+19,lz,5,1,5,B.RED);this.box(lx+1,ly+20,lz+1,3,1,3,B.RED);this.box(lx+2,ly+16,lz+2,1,3,1,B.LAMP);
     this.house(37,46,8,7,B.PLANK,B.SANDST);this.house(52,36,8,7,B.LOG,B.SANDST);this.house(12,31,7,7,B.PLANK,B.RED);this.ruin(33,38,B.COBBLE);this.ruin(46,60,B.MOSS);this.ruin(28,60,B.COBBLE);
     this.pads([[32,46],[48,45],[31,55]]);
+    // selat di sekeliling pulau supaya perahu bisa berkeliling
+    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const e=Math.min(x,z,W-1-x,D-1-z);if(e>6)continue;const o=this.g[x+z*W],n=e<5?1:Math.min(o,e-2);if(o>n){this.g[x+z*W]=n;this.column(x,z,n)}}
     this.scatter(60,(x,z)=>this.tree(x,z,'palm'));this.crates(24)}
   berapi(){
     const R=this.R,lv=17;for(let z=28;z<44;z++)for(let x=28;x<44;x++){const a=x-35.5,b=z-35.5,d=a*a+b*b;if(d<30){const h=this.g[x+z*W];for(let y=8;y<=h;y++)this.put(x,y,z,y<=lv-4?B.MAGMA:y<=lv?B.LAVA:0);this.g[x+z*W]=lv-4}}
@@ -166,7 +169,10 @@ export class World{
     for(const[x,z]of[[22,8],[46,60],[60,22],[8,46]]){const y=this.flat(x,z,7,3,1)+1;this.box(x,y,z+1,1,5,1,B.BASALT);this.box(x+6,y,z+1,1,5,1,B.BASALT);this.box(x,y+5,z+1,7,1,1,B.BASALT);this.put(x,y+6,z+1,B.LAMP);this.put(x+6,y+6,z+1,B.LAMP);this.put(x+3,y+4,z+1,B.LAMP)}
     this.pads([[20,20],[50,20],[20,50],[50,50],[35,16],[35,54]]);
     for(const[x,z]of[[20,11],[49,49+12],[61,42],[8,27]])this.ruin(x,z,B.BASALT);
-    this.scatter(40,(x,z)=>this.tree(x,z,'dead'));this.crates(26)}
+    this.scatter(40,(x,z)=>this.tree(x,z,'dead'));this.crates(26)
+    // jalur kereta: ruang kosong di atas rel dan tiang penyangga
+    for(const[px,py,pz]of REL)for(let y=Math.floor(py-.2);y<=py+3;y++)for(let z=Math.floor(pz-1);z<=pz+1;z++)for(let x=Math.floor(px-1);x<=px+1;x++)if(!liq(this.b[at(x,y,z)]))this.put(x,y,z,0);
+    for(let i=0;i<REL.length;i+=7){const[px,py,pz]=REL[i],x=Math.floor(px),z=Math.floor(pz);let y=Math.floor(py-.2)-1;if(y+1>py-.3)y--;for(;y>0&&!this.b[at(x,y,z)];y--)this.put(x,y,z,B.LOG)}}
   bulan(){
     const R=this.R,rx=36,rz=36,y=this.flat(29,29,15,15)+1;this.box(29,y-1,29,15,1,15,B.METAL);for(let i=0;i<15;i++)for(const[a,b]of[[29+i,29],[29+i,43],[29,29+i],[43,29+i]])this.put(a,y-1,b,i%2?B.BLACK:B.GOLD);
     // roket: badan bulat berongga, dua lantai, pintu di dua sisi
