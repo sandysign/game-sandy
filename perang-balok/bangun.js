@@ -1,6 +1,6 @@
 // Mode Bangun Markas: siang untuk membangun benteng, malam untuk bertahan dari serangan monster.
 import {B} from './world.js';
-export const MALAM=5,T_AWAL=90,T_SIANG=50,BALOK_AWAL=120,BALOK_SIANG=60,BALOK_MAX=250,HP_MARKAS=1100;
+export const MALAM=5,T_AWAL=300,T_SIANG=90,BALOK_AWAL=120,BALOK_SIANG=60,BALOK_MAX=250,HP_MARKAS=1100;
 // paling lama satu malam; setelah itu matahari terbit dan sisa monster menghilang
 export const T_MALAM=120,T_BOS=240;
 // pilihan balok: h = harga dalam balok, d = tembok 3x3 sekaligus
